@@ -1,0 +1,3127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Re:0 从零人生模拟器</title>
+<!-- TailwindCSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        're-purple': '#4A148C',
+        're-purple-light': '#7C4DFF',
+        're-purple-dark': '#1A0033',
+        're-black': '#121212',
+        're-gray': '#1E1E2E',
+        're-gray-light': '#2A2A3E',
+        're-white': '#F5F5F5',
+        're-gold': '#FFD700',
+        're-red': '#FF1744',
+        're-green': '#00E676',
+        're-blue': '#448AFF',
+        're-orange': '#FF9100',
+      },
+      fontFamily: {
+        'game': ['"Microsoft YaHei"', '"PingFang SC"', 'sans-serif'],
+      },
+      animation: {
+        'float': 'float 3s ease-in-out infinite',
+        'glow': 'glow 2s ease-in-out infinite alternate',
+        'fade-in': 'fadeIn 0.5s ease-out',
+        'fade-in-up': 'fadeInUp 0.6s ease-out',
+        'slide-in': 'slideIn 0.4s ease-out',
+        'shake': 'shake 0.5s ease-in-out',
+        'pulse-slow': 'pulse 3s ease-in-out infinite',
+        'death-flash': 'deathFlash 1s ease-in-out',
+        'sparkle': 'sparkle 1.5s ease-in-out infinite',
+        'bounce-in': 'bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+      }
+    }
+  }
+}
+</script>
+<style>
+  /* ========== 全局基础样式 ========== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    background: #121212;
+    color: #F5F5F5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 背景星空粒子效果 */
+  .bg-stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(ellipse at center, #1A0033 0%, #121212 70%);
+    z-index: -2;
+  }
+  .bg-stars::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.3), transparent),
+      radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.2), transparent),
+      radial-gradient(2px 2px at 160px 30px, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 200px 60px, rgba(124,77,255,0.3), transparent),
+      radial-gradient(2px 2px at 250px 20px, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1px 1px at 300px 90px, rgba(124,77,255,0.2), transparent),
+      radial-gradient(2px 2px at 350px 50px, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 400px 70px, rgba(255,255,255,0.2), transparent);
+    background-size: 420px 100px;
+    animation: starDrift 60s linear infinite;
+  }
+
+  /* ========== 关键帧动画 ========== */
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes glow {
+    from { box-shadow: 0 0 5px rgba(124,77,255,0.3), 0 0 10px rgba(124,77,255,0.1); }
+    to { box-shadow: 0 0 15px rgba(124,77,255,0.6), 0 0 30px rgba(124,77,255,0.2); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  @keyframes deathFlash {
+    0% { background: transparent; }
+    25% { background: rgba(255,23,68,0.3); }
+    50% { background: rgba(255,23,68,0.1); }
+    75% { background: rgba(255,23,68,0.3); }
+    100% { background: transparent; }
+  }
+  @keyframes sparkle {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+  @keyframes bounceIn {
+    0% { opacity: 0; transform: scale(0.3); }
+    50% { opacity: 1; transform: scale(1.05); }
+    70% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+  }
+  @keyframes starDrift {
+    from { transform: translateY(0); }
+    to { transform: translateY(-100px); }
+  }
+  @keyframes progressFill {
+    from { width: 0; }
+  }
+  @keyframes textGlow {
+    0%, 100% { text-shadow: 0 0 5px rgba(124,77,255,0.3); }
+    50% { text-shadow: 0 0 20px rgba(124,77,255,0.8), 0 0 40px rgba(124,77,255,0.3); }
+  }
+  @keyframes cardReveal {
+    0% { opacity: 0; transform: rotateY(90deg) scale(0.8); }
+    100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+  }
+
+  /* ========== 自定义组件样式 ========== */
+
+  /* 页面容器 */
+  .game-page {
+    display: none;
+    min-height: 100vh;
+    padding: 1rem;
+    padding-bottom: 4rem;
+  }
+  .game-page.active { display: block; }
+
+  /* 魔法边框卡片 */
+  .magic-card {
+    background: linear-gradient(135deg, rgba(74,20,140,0.15), rgba(30,30,46,0.9));
+    border: 1px solid rgba(124,77,255,0.3);
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+  }
+  .magic-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(124,77,255,0.6), transparent);
+  }
+
+  /* 主按钮 */
+  .btn-main {
+    background: linear-gradient(135deg, #4A148C, #7C4DFF);
+    color: #F5F5F5;
+    border: none;
+    border-radius: 12px;
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    min-height: 52px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .btn-main:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(124,77,255,0.4);
+  }
+  .btn-main:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 15px rgba(124,77,255,0.3);
+  }
+  .btn-main::after {
+    content: '';
+    position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: linear-gradient(transparent, rgba(255,255,255,0.05), transparent);
+    transform: rotate(45deg);
+    transition: all 0.5s;
+  }
+  .btn-main:hover::after {
+    left: 100%;
+  }
+
+  /* 次要按钮 */
+  .btn-sub {
+    background: rgba(74,20,140,0.3);
+    color: #F5F5F5;
+    border: 1px solid rgba(124,77,255,0.4);
+    border-radius: 10px;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 48px;
+  }
+  .btn-sub:hover {
+    background: rgba(124,77,255,0.3);
+    border-color: rgba(124,77,255,0.7);
+  }
+
+  /* 危险按钮 */
+  .btn-danger {
+    background: linear-gradient(135deg, #B71C1C, #FF1744);
+    color: #F5F5F5;
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 48px;
+  }
+  .btn-danger:hover {
+    box-shadow: 0 8px 25px rgba(255,23,68,0.3);
+  }
+
+  /* 属性进度条 */
+  .attr-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+    position: relative;
+  }
+  .attr-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+  }
+  .attr-bar-fill::after {
+    content: '';
+    position: absolute; top: 0; right: 0; bottom: 0; width: 20px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+  }
+
+  /* 天赋卡片品级边框 */
+  .talent-common { border-color: rgba(158,158,158,0.5); }
+  .talent-common .talent-glow { background: rgba(158,158,158,0.1); }
+  .talent-rare { border-color: rgba(0,230,118,0.5); }
+  .talent-rare .talent-glow { background: rgba(0,230,118,0.1); }
+  .talent-epic { border-color: rgba(68,138,255,0.5); }
+  .talent-epic .talent-glow { background: rgba(68,138,255,0.1); }
+  .talent-legend { border-color: rgba(255,215,0,0.5); }
+  .talent-legend .talent-glow { background: rgba(255,215,0,0.1); }
+  .talent-mythic { border-color: rgba(255,23,68,0.5); }
+  .talent-mythic .talent-glow { background: rgba(255,23,68,0.1); }
+  .talent-negative { border-color: rgba(120,0,0,0.5); }
+  .talent-negative .talent-glow { background: rgba(120,0,0,0.1); }
+
+  /* 解释弹窗 */
+  .tooltip-box {
+    position: fixed;
+    max-width: 300px;
+    background: rgba(26,0,51,0.95);
+    border: 1px solid rgba(124,77,255,0.5);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: #ddd;
+    z-index: 1000;
+    pointer-events: none;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    opacity: 0;
+    transform: translateY(5px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .tooltip-box.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .tooltip-box::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,77,255,0.6), transparent);
+  }
+
+  /* 品级标签 */
+  .grade-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+  .grade-common { background: rgba(158,158,158,0.2); color: #9E9E9E; }
+  .grade-good { background: rgba(0,230,118,0.2); color: #00E676; }
+  .grade-rare { background: rgba(68,138,255,0.2); color: #448AFF; }
+  .grade-epic { background: rgba(124,77,255,0.2); color: #7C4DFF; }
+  .grade-legend { background: rgba(255,215,0,0.2); color: #FFD700; }
+  .grade-negative { background: rgba(255,23,68,0.2); color: #FF1744; }
+
+  /* 天赋选择网格 */
+  .talent-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 500px) {
+    .talent-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  }
+  .talent-select-card {
+    background: linear-gradient(135deg, rgba(74,20,140,0.12), rgba(30,30,46,0.85));
+    border: 2px solid rgba(124,77,255,0.2);
+    border-radius: 12px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.25,0.46,0.45,0.94);
+    position: relative;
+    overflow: hidden;
+  }
+  .talent-select-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(124,77,255,0.5), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .talent-select-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(124,77,255,0.6);
+    box-shadow: 0 8px 30px rgba(124,77,255,0.2);
+  }
+  .talent-select-card:hover::before { opacity: 1; }
+  .talent-select-card.selected {
+    border-color: #FFD700;
+    box-shadow: 0 0 20px rgba(255,215,0,0.25), 0 8px 30px rgba(124,77,255,0.2);
+    transform: translateY(-4px);
+  }
+  .talent-select-card.selected::before {
+    opacity: 1;
+    background: linear-gradient(90deg, transparent, rgba(255,215,0,0.6), transparent);
+  }
+  @media (max-width: 640px) {
+    .talent-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .talent-select-card { padding: 0.875rem; }
+  }
+  @media (max-width: 380px) {
+    .talent-grid { grid-template-columns: 1fr; }
+  }
+
+  /* 事件卡片选项 */
+  .event-choice {
+    background: rgba(74,20,140,0.15);
+    border: 1px solid rgba(124,77,255,0.2);
+    border-radius: 10px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 48px;
+    -webkit-tap-highlight-color: rgba(124,77,255,0.2);
+    user-select: none;
+  }
+  .event-choice:hover {
+    background: rgba(124,77,255,0.2);
+    border-color: rgba(124,77,255,0.5);
+    transform: translateX(5px);
+  }
+  .event-choice:active {
+    background: rgba(124,77,255,0.3);
+    transform: translateX(3px);
+  }
+  .event-choice.selected {
+    background: rgba(124,77,255,0.35);
+    border-color: rgba(124,77,255,0.7);
+    box-shadow: 0 0 12px rgba(124,77,255,0.2);
+  }
+
+  /* 结局卡片 */
+  .ending-card {
+    background: linear-gradient(135deg, rgba(74,20,140,0.2), rgba(30,30,46,0.8));
+    border: 1px solid rgba(124,77,255,0.2);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .ending-card.locked {
+    filter: brightness(0.4);
+    pointer-events: none;
+  }
+  .ending-card.unlocked {
+    border-color: rgba(255,215,0,0.5);
+    box-shadow: 0 0 15px rgba(255,215,0,0.1);
+  }
+
+  /* 死亡闪屏 */
+  .death-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255,23,68,0);
+    z-index: 999;
+    pointer-events: none;
+    transition: background 0.3s;
+  }
+  .death-overlay.flash {
+    animation: deathFlash 1s ease-in-out;
+  }
+
+  /* 滚动条美化 */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+  ::-webkit-scrollbar-thumb { background: rgba(124,77,255,0.4); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(124,77,255,0.6); }
+
+  /* 手机端适配 */
+  @media (max-width: 640px) {
+    .game-page { padding: 0.75rem; padding-bottom: 3rem; }
+    .magic-card { padding: 1rem; }
+    .btn-main { padding: 0.875rem 1.5rem; font-size: 1rem; width: 100%; }
+    .btn-sub { width: 100%; }
+    .btn-danger { width: 100%; }
+  }
+
+  /* 标题文字发光 */
+  .text-glow {
+    animation: textGlow 3s ease-in-out infinite;
+  }
+
+  /* 分隔线 */
+  .magic-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,77,255,0.4), transparent);
+    margin: 1.5rem 0;
+  }
+
+  /* 加载遮罩 */
+  .loading-screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: #121212;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.5s;
+  }
+  .loading-screen.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- 背景星空 -->
+<div class="bg-stars"></div>
+
+<!-- 死亡闪屏遮罩 -->
+<div class="death-overlay" id="deathOverlay"></div>
+
+<!-- 解释弹窗 -->
+<div class="tooltip-box" id="tooltip"></div>
+
+<!-- 加载画面 -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="text-center animate-pulse-slow">
+    <div class="text-5xl mb-4">💀</div>
+    <div class="text-re-purple-light text-xl font-bold text-glow">Re:0 从零人生模拟器</div>
+    <div class="text-gray-500 text-sm mt-2">Loading...</div>
+  </div>
+</div>
+
+<!-- ==================== 页面1：首页 ==================== -->
+<div class="game-page active" id="page-home">
+  <div class="max-w-2xl mx-auto pt-8 sm:pt-16">
+
+    <!-- 标题区 -->
+    <div class="text-center mb-12 animate-fade-in">
+      <div class="text-6xl sm:text-8xl mb-4 animate-float">🔄</div>
+      <h1 class="text-3xl sm:text-5xl font-bold text-re-purple-light text-glow mb-2">
+        Re:0 从零人生模拟器
+      </h1>
+      <p class="text-gray-400 text-sm sm:text-base">
+        — 如果死亡可以重来，你会选择怎样的人生？—
+      </p>
+      <div class="magic-divider w-32 mx-auto mt-6"></div>
+    </div>
+
+    <!-- 核心按钮 -->
+    <div class="space-y-4 mb-12 animate-fade-in-up">
+      <button class="btn-main w-full text-xl" onclick="Game.start()">
+        ⚔️ 开始新人生
+      </button>
+      <button class="btn-sub w-full" onclick="Game.showPage('collection')">
+        📖 结局图鉴
+      </button>
+      <button class="btn-sub w-full" onclick="Game.showPage('settings')">
+        ⚙️ 设置
+      </button>
+    </div>
+
+    <!-- 统计信息 -->
+    <div class="magic-card animate-fade-in-up" style="animation-delay: 0.2s;">
+      <h3 class="text-re-purple-light font-bold mb-3 text-center">📊 人生记录</h3>
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div>
+          <div class="text-2xl font-bold text-re-gold" id="statPlayCount">0</div>
+          <div class="text-xs text-gray-400">游玩次数</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-re-green" id="statUnlocked">0</div>
+          <div class="text-xs text-gray-400">已解锁结局</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-re-red" id="statDeathCount">0</div>
+          <div class="text-xs text-gray-400">死亡次数</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 版本信息 -->
+    <div class="text-center text-gray-600 text-xs mt-8 animate-fade-in" style="animation-delay: 0.4s;">
+      <p>纯前端离线版 | 数据本地存储 | 零广告零付费</p>
+      <p class="mt-1">基于 Re:0 世界观二次创作 · 非官方作品</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 页面2：天赋抽取 ==================== -->
+<div class="game-page" id="page-talent">
+  <div class="max-w-2xl mx-auto">
+
+    <!-- 顶部标题 -->
+    <div class="text-center mb-6">
+      <h2 class="text-2xl font-bold text-re-purple-light text-glow">🎴 命运天赋抽取</h2>
+      <p class="text-gray-400 text-sm mt-1">决定你此生的起点与命运</p>
+    </div>
+
+    <!-- 抽取区域 -->
+    <div class="magic-card mb-4 text-center" id="talentDrawArea">
+      <div class="text-6xl mb-4 animate-float">🎴</div>
+      <p class="text-gray-300 mb-2">命运的卡牌已经备好</p>
+      <p class="text-gray-500 text-sm mb-4">
+        将抽取 <span class="text-re-gold font-bold">8张</span> 天赋卡牌，从中选择
+        <span class="text-re-green font-bold">1~3张</span> 互不矛盾的天赋
+      </p>
+      <button class="btn-main text-lg px-8" id="btnDrawTalent" onclick="TalentSystem.draw()">
+        ✨ 抽取天赋卡牌
+      </button>
+    </div>
+
+    <!-- 抽取结果展示：5张卡片供选择 -->
+    <div id="talentResult" class="hidden">
+      <p class="text-center text-gray-400 text-sm mb-3">点击选择你的命运天赋</p>
+
+      <!-- 5张天赋卡片网格 -->
+      <div class="talent-grid mb-4" id="talentGrid">
+        <!-- 动态填充5张卡片 -->
+      </div>
+
+      <!-- 选中天赋的详情 -->
+      <div class="magic-card mb-4 animate-fade-in hidden" id="talentDetail">
+        <!-- 动态填充 -->
+      </div>
+
+      <!-- 操作按钮 -->
+      <div class="flex gap-3">
+        <button class="btn-main flex-1 opacity-50 cursor-not-allowed" id="btnConfirmTalent" onclick="TalentSystem.confirm()" disabled>
+          ✅ 确认选择
+        </button>
+        <button class="btn-sub flex-1" onclick="TalentSystem.redraw()">
+          🔄 重新抽取
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 页面3：属性分配 ==================== -->
+<div class="game-page" id="page-attribute">
+  <div class="max-w-2xl mx-auto">
+
+    <div class="text-center mb-6">
+      <h2 class="text-2xl font-bold text-re-purple-light text-glow">📊 五维属性生成</h2>
+      <p class="text-gray-400 text-sm mt-1">命运已定，天赋加身</p>
+    </div>
+
+    <!-- 已选天赋展示 -->
+    <div class="magic-card mb-4" id="attrTalentDisplay">
+      <!-- 动态填充：已选天赋信息 -->
+    </div>
+
+    <!-- 五维属性 -->
+    <div class="magic-card mb-4" id="attrDisplay">
+      <!-- 动态填充：五维属性条 -->
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="flex gap-3">
+      <button class="btn-main flex-1" onclick="AttributeSystem.confirm()">
+        ⚔️ 开始人生
+      </button>
+      <button class="btn-sub flex-1" onclick="AttributeSystem.reroll()">
+        🔄 重新随机
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 页面4：人生模拟主界面 ==================== -->
+<div class="game-page" id="page-sim">
+  <div class="max-w-2xl mx-auto">
+
+    <!-- 顶部状态栏 -->
+    <div class="magic-card mb-4 p-3">
+      <div class="flex justify-between items-center mb-2">
+        <div>
+          <span class="text-re-purple-light font-bold text-sm" id="simAge">0岁</span>
+          <span class="text-gray-500 text-xs ml-2" id="simStage">襁褓期</span>
+        </div>
+        <div class="text-xs text-gray-400" id="simRound">第 1 回合</div>
+      </div>
+      <!-- 阶段进度条 -->
+      <div class="attr-bar">
+        <div class="attr-bar-fill bg-re-purple-light" id="simProgress" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- 五维属性缩略 -->
+    <div class="grid grid-cols-5 gap-2 mb-4" id="simAttrs">
+      <!-- 动态填充5个小属性卡片 -->
+    </div>
+
+    <!-- 事件区域 -->
+    <div class="magic-card mb-4" id="eventArea">
+      <div class="text-center text-gray-400">
+        <div class="text-3xl mb-2">📖</div>
+        <p>命运的齿轮开始转动...</p>
+      </div>
+    </div>
+
+    <!-- 事件选择区 -->
+    <div class="space-y-2 mb-4" id="eventChoices">
+      <!-- 动态填充事件选项 -->
+    </div>
+
+    <!-- 推进按钮 -->
+    <button class="btn-main w-full text-lg" id="btnAdvance" onclick="EventEngine.advance()">
+      ⏭ 推进人生
+    </button>
+  </div>
+</div>
+
+<!-- ==================== 页面5：死亡/回归 ==================== -->
+<div class="game-page" id="page-death">
+  <div class="max-w-2xl mx-auto pt-12">
+
+    <div class="text-center animate-fade-in">
+      <div class="text-8xl mb-6">💀</div>
+      <h2 class="text-3xl font-bold text-re-red mb-2">你死了</h2>
+      <p class="text-gray-400 mb-6" id="deathReason">死因不明</p>
+    </div>
+
+    <div class="magic-card mb-6 animate-fade-in-up" id="deathDetail">
+      <!-- 动态填充死亡详情 -->
+    </div>
+
+    <!-- 死亡回归选项（如果有天赋） -->
+    <div id="deathReturnOption" class="hidden space-y-3 mb-6">
+      <div class="magic-card border-re-red animate-shake">
+        <div class="text-center">
+          <div class="text-3xl mb-2">🔄</div>
+          <p class="text-re-gold font-bold">检测到「死亡回归」天赋</p>
+          <p class="text-gray-400 text-sm mt-1">你可以回溯到安全节点，但厄运值将+10</p>
+        </div>
+      </div>
+      <button class="btn-main w-full" onclick="DeathSystem.useReturn()">
+        🔄 发动死亡回归
+      </button>
+    </div>
+
+    <button class="btn-sub w-full" id="btnDeathEnd" onclick="Game.endLife()">
+      💫 查看此生结局
+    </button>
+  </div>
+</div>
+
+<!-- ==================== 页面6：结局结算 ==================== -->
+<div class="game-page" id="page-ending">
+  <div class="max-w-2xl mx-auto pt-8">
+
+    <div class="text-center mb-6 animate-fade-in">
+      <div class="text-5xl mb-3" id="endingEmoji">🏁</div>
+      <h2 class="text-2xl font-bold text-re-gold mb-1" id="endingTitle">人生终结</h2>
+      <div class="grade-tag" id="endingGrade">普通结局</div>
+    </div>
+
+    <!-- 结局详情 -->
+    <div class="magic-card mb-4 animate-fade-in-up" id="endingContent">
+      <!-- 动态填充 -->
+    </div>
+
+    <!-- 人生回顾 -->
+    <div class="magic-card mb-4 animate-fade-in-up" style="animation-delay: 0.2s;" id="lifeReview">
+      <!-- 动态填充：人生统计数据 -->
+    </div>
+
+    <!-- 解锁提示 -->
+    <div class="magic-card mb-6 animate-bounce-in" id="unlockNotice" style="display:none;">
+      <!-- 动态填充解锁信息 -->
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="space-y-3">
+      <button class="btn-main w-full text-lg" onclick="Game.restart()">
+        🔄 再来一次
+      </button>
+      <button class="btn-sub w-full" onclick="Game.showPage('collection')">
+        📖 查看图鉴
+      </button>
+      <button class="btn-sub w-full" onclick="Game.showPage('home')">
+        🏠 返回首页
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 页面7：结局图鉴 ==================== -->
+<div class="game-page" id="page-collection">
+  <div class="max-w-2xl mx-auto">
+
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-re-purple-light text-glow">📖 结局图鉴</h2>
+        <p class="text-gray-400 text-sm">已解锁: <span id="collUnlocked">0</span> / <span id="collTotal">0</span></p>
+      </div>
+      <button class="btn-sub text-sm px-4" onclick="Game.showPage('home')">← 返回</button>
+    </div>
+
+    <!-- 图鉴筛选标签 -->
+    <div class="flex flex-wrap gap-2 mb-4" id="collFilters">
+      <!-- 动态填充分类标签 -->
+    </div>
+
+    <!-- 图鉴列表 -->
+    <div class="space-y-3" id="collList">
+      <!-- 动态填充结局卡片 -->
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 页面8：设置 ==================== -->
+<div class="game-page" id="page-settings">
+  <div class="max-w-2xl mx-auto">
+
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-bold text-re-purple-light text-glow">⚙️ 设置</h2>
+      <button class="btn-sub text-sm px-4" onclick="Game.showPage('home')">← 返回</button>
+    </div>
+
+    <div class="space-y-4">
+      <!-- 数据统计 -->
+      <div class="magic-card">
+        <h3 class="text-re-purple-light font-bold mb-3">📊 数据统计</h3>
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between">
+            <span class="text-gray-400">总游玩次数</span>
+            <span id="settPlayCount">0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-400">总死亡次数</span>
+            <span id="settDeathCount">0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-400">死亡回归使用次数</span>
+            <span id="settReturnCount">0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-400">已解锁结局</span>
+            <span id="settUnlocked">0 / 0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-400">隐藏天赋解锁</span>
+            <span id="settHiddenTalent">🔒 需重开10次</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 存档管理 -->
+      <div class="magic-card">
+        <h3 class="text-re-red font-bold mb-3">⚠️ 存档管理</h3>
+        <p class="text-gray-400 text-sm mb-3">所有数据保存在浏览器本地存储中</p>
+        <button class="btn-danger w-full" onclick="Game.resetAll()">
+          🗑️ 清除所有数据
+        </button>
+      </div>
+
+      <!-- 关于 -->
+      <div class="magic-card">
+        <h3 class="text-re-purple-light font-bold mb-3">ℹ️ 关于</h3>
+        <div class="text-sm text-gray-400 space-y-1">
+          <p>游戏名：Re:0 从零人生模拟器</p>
+          <p>类型：文字人生模拟</p>
+          <p>技术：纯前端 HTML+CSS+JS</p>
+          <p>存储：localStorage 本地存档</p>
+          <p class="text-gray-500 mt-2">基于 Re:0 世界观二次创作，非官方作品</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== JavaScript 游戏逻辑 ==================== -->
+<script>
+// ============================================================
+//  数据层：天赋系统
+// ============================================================
+
+/**
+ * 天赋品级定义
+ * common=普通, good=优秀, rare=稀有, epic=史诗, legend=传说, negative=负面
+ */
+const TALENT_GRADE = {
+  common:   { name: '普通', color: '#9E9E9E', cssClass: 'talent-common', tagClass: 'grade-common', weight: 40 },
+  good:     { name: '优秀', color: '#00E676', cssClass: 'talent-rare',   tagClass: 'grade-good',   weight: 28 },
+  rare:     { name: '稀有', color: '#448AFF', cssClass: 'talent-epic',   tagClass: 'grade-rare',   weight: 16 },
+  epic:     { name: '史诗', color: '#7C4DFF', cssClass: 'talent-legend', tagClass: 'grade-epic',   weight: 10 },
+  legend:   { name: '传说', color: '#FFD700', cssClass: 'talent-mythic', tagClass: 'grade-legend', weight: 4  },
+  negative: { name: '诅咒', color: '#FF1744', cssClass: 'talent-negative', tagClass: 'grade-negative', weight: 2 },
+};
+
+/**
+ * 全部天赋数据（70个）
+ * 每个天赋包含：id, name, grade, desc, effects, tip(解释文本)
+ */
+const TALENTS = [
+  // ===== 普通天赋 (15个) =====
+  { id: 'farmer', name: '村落农户', grade: 'common', desc: '你出生在一个普通的农户家庭，从小帮家里干农活。',
+    effects: {体能:5, 名望:3}, tags:['农业'], tip: '普通农户出身。体能+5、名望+3，更容易触发农业相关事件。' },
+  { id: 'hunter', name: '边境猎户', grade: 'common', desc: '你在王国边境的猎户家庭长大，擅长野外生存。',
+    effects: {体能:8}, tags:['野外'], tip: '边境猎户出身。体能+8，更容易触发野外生存事件。' },
+  { id: 'peddler', name: '街边商贩', grade: 'common', desc: '你在王都的街头摆摊叫卖，见惯了人情冷暖。',
+    effects: {名望:5}, tags:['商业'], tip: '街边商贩出身。名望+5，更容易触发商业相关事件。' },
+  { id: 'citizen', name: '王城平民', grade: 'common', desc: '你是王都的一名普通市民，对这座城市了如指掌。',
+    effects: {名望:3}, tags:['王城'], tip: '王城平民出身。名望+3，更容易触发王城相关事件。' },
+  { id: 'apprentice', name: '驿站学徒', grade: 'common', desc: '你在驿站当学徒，每天迎来送往各路旅人。',
+    effects: {体能:3, 名望:3}, tags:['旅行'], tip: '驿站学徒出身。体能+3、名望+3，更容易触发旅行相关事件。' },
+  { id: 'herbalist', name: '草药学徒', grade: 'common', desc: '你跟随药师学习辨认草药，对玛那有一定的感知。',
+    effects: {灵力:3}, tags:['医药'], tip: '草药学徒出身。灵力+3，更容易触发医药相关事件。' },
+  { id: 'ranch_hand', name: '牧场雇工', grade: 'common', desc: '你在牧场干活，体格健壮，擅长照料牲畜。',
+    effects: {体能:5}, tags:['动物'], tip: '牧场雇工出身。体能+5，更容易触发动物相关事件。' },
+  { id: 'castle_servant', name: '城堡杂役', grade: 'common', desc: '你在贵族城堡当杂役，见到了上流社会的冰山一角。',
+    effects: {名望:5}, tags:['贵族'], tip: '城堡杂役出身。名望+5，更容易触发贵族相关事件。' },
+  { id: 'village_guard', name: '村落守卫', grade: 'common', desc: '你负责守护村庄安全，驱赶偶尔出现的小型魔兽。',
+    effects: {体能:8, 名望:3}, tags:['治安'], tip: '村落守卫出身。体能+8、名望+3，更容易触发治安相关事件。' },
+  { id: 'storyteller', name: '流浪说书人', grade: 'common', desc: '你走南闯北讲故事，见多识广，精神韧性强。',
+    effects: {心智:5, 名望:3}, tags:['传闻'], tip: '流浪说书人出身。心智+5、名望+3，更容易触发传闻相关事件。' },
+  { id: 'baker', name: '面包店主', grade: 'common', desc: '你继承了家族的面包店，在邻里间口碑不错。',
+    effects: {名望:8}, tags:['邻里'], tip: '面包店主出身。名望+8，更容易触发邻里相关事件。' },
+  { id: 'tailor', name: '制衣匠人', grade: 'common', desc: '你是一名出色的裁缝，手指灵活，手艺精湛。',
+    effects: {灵巧:5}, tags:['制作'], tip: '制衣匠人出身。灵巧+5（隐藏属性），更容易触发制作相关事件。' },
+  { id: 'porter', name: '运货脚夫', grade: 'common', desc: '你为商队搬运货物，练就了一身好体格。',
+    effects: {体能:10}, tags:['商队'], tip: '运货脚夫出身。体能+10，更容易触发商队相关事件。' },
+  { id: 'mercenary', name: '临时佣兵', grade: 'common', desc: '你当过临时佣兵，见过血，胆子不小。',
+    effects: {体能:8, 心智:3}, tags:['战斗'], tip: '临时佣兵出身。体能+8、心智+3，更容易触发战斗相关事件。' },
+  { id: 'maid', name: '普通侍女', grade: 'common', desc: '你在贵族宅邸当侍女，精通礼仪，处事圆滑。',
+    effects: {名望:5, 心智:3}, tags:['宅邸'], tip: '普通侍女出身。名望+5、心智+3，更容易触发宅邸相关事件。' },
+
+  // ===== 优秀天赋 (15个) =====
+  { id: 'soldier', name: '王国正规士兵', grade: 'good', desc: '你加入了王国正规军，接受过系统的军事训练。',
+    effects: {体能:15, 名望:10}, tags:['军队'], tip: '王国正规士兵。体能+15、名望+10，解锁军队相关事件。' },
+  { id: 'pharmacist', name: '初级药师', grade: 'good', desc: '你掌握了基础的药剂制作技术，可以治疗常见疾病。',
+    effects: {灵力:10, 心智:5}, tags:['医药'], tip: '初级药师。灵力+10、心智+5，解锁医药制作事件。' },
+  { id: 'housemaid', name: '见习女仆', grade: 'good', desc: '你在罗兹瓦尔宅邸担任见习女仆，接触到了王选相关的人。',
+    effects: {名望:10, 心智:5}, tags:['宅邸'], tip: '见习女仆。名望+10、心智+5，解锁罗兹瓦尔宅邸事件。' },
+  { id: 'noble_relative', name: '贵族远亲', grade: 'good', desc: '你是某位小贵族的远房亲戚，拥有微薄的贵族血统。',
+    effects: {名望:15}, tags:['贵族'], tip: '贵族远亲。名望+15，解锁贵族社交事件。' },
+  { id: 'village_priest', name: '乡村神官', grade: 'good', desc: '你在乡村教会担任神官，对玛那和信仰都有研究。',
+    effects: {灵力:10, 心智:10}, tags:['教会'], tip: '乡村神官。灵力+10、心智+10，解锁教会相关事件。' },
+  { id: 'beast_tamer', name: '驯兽学徒', grade: 'good', desc: '你学习了驯服魔兽的技巧，能与低级魔兽沟通。',
+    effects: {体能:5, 灵力:10}, tags:['魔兽'], tip: '驯兽学徒。体能+5、灵力+10，解锁魔兽驯服事件。' },
+  { id: 'magic_beginner', name: '低阶魔法学徒', grade: 'good', desc: '你展现了魔法天赋，被收为低阶魔法学徒。',
+    effects: {灵力:15}, tags:['魔法'], tip: '低阶魔法学徒。灵力+15，解锁基础魔法学习事件。' },
+  { id: 'scout', name: '斥候侦察兵', grade: 'good', desc: '你在军中担任斥候，感知敏锐，判断准确。',
+    effects: {体能:10, 心智:10}, tags:['侦察'], tip: '斥候侦察兵。体能+10、心智+10，解锁侦察相关事件。' },
+  { id: 'trade_manager', name: '商队管事', grade: 'good', desc: '你管理着一支小型商队，精于算计和人际交往。',
+    effects: {名望:15, 心智:5}, tags:['商业'], tip: '商队管事。名望+15、心智+5，解锁商业管理事件。' },
+  { id: 'teacher', name: '村落教师', grade: 'good', desc: '你在村中教书育人，受人尊敬，学识渊博。',
+    effects: {心智:15, 名望:5}, tags:['教育'], tip: '村落教师。心智+15、名望+5，解锁教育相关事件。' },
+  { id: 'squire', name: '骑士侍从', grade: 'good', desc: '你成为了一名骑士的侍从，接受严格的骑士训练。',
+    effects: {体能:15, 名望:10}, tags:['骑士'], tip: '骑士侍从。体能+15、名望+10，解锁骑士团相关事件。' },
+  { id: 'water_mage', name: '水系魔法初学', grade: 'good', desc: '你与水元素有天然的亲和力。',
+    effects: {灵力:10}, tags:['魔法','水系'], tip: '水系魔法初学者。灵力+10，解锁水系魔法事件。' },
+  { id: 'wind_mage', name: '风系魔法初学', grade: 'good', desc: '你与风元素有天然的亲和力。',
+    effects: {灵力:10}, tags:['魔法','风系'], tip: '风系魔法初学者。灵力+10，解锁风系魔法事件。' },
+  { id: 'etiquette', name: '礼仪侍从', grade: 'good', desc: '你在王宫学习宫廷礼仪，举止优雅得体。',
+    effects: {名望:15, 心智:5}, tags:['王室'], tip: '礼仪侍从。名望+15、心智+5，解锁王室相关事件。' },
+  { id: 'city_guard', name: '王城守卫', grade: 'good', desc: '你是王城的守卫士兵，维护王都治安。',
+    effects: {体能:15, 名望:10}, tags:['治安'], tip: '王城守卫。体能+15、名望+10，解锁王城治安事件。' },
+
+  // ===== 稀有天赋 (15个) =====
+  { id: 'elf_blood', name: '微量精灵血脉', grade: 'rare', desc: '你的血脉中流淌着微量的精灵之力，对玛那有天然感应。',
+    effects: {灵力:20}, special:'精灵契约概率+10%', tip: '拥有微量精灵血脉。灵力+20，与精灵契约的概率提升10%。' },
+  { id: 'beast_affinity', name: '魔兽亲和者', grade: 'rare', desc: '魔兽对你的敌意天然降低，你更容易与它们和平共处。',
+    effects: {体能:10, 灵力:10}, special:'魔兽攻击概率-30%', tip: '天生亲和魔兽。体能+10、灵力+10，魔兽攻击概率降低30%。' },
+  { id: 'mana_sense', name: '玛那感知体', grade: 'rare', desc: '你对玛那的感知超越常人，学习魔法事半功倍。',
+    effects: {灵力:25}, special:'魔法学习成功率+20%', tip: '天生玛那感知体质。灵力+25，魔法学习成功率提升20%。' },
+  { id: 'strong_mind', name: '精神强韧体质', grade: 'rare', desc: '你的精神力异常坚韧，不易被外力侵蚀。',
+    effects: {心智:25}, special:'魔女瘴气抗性+30%', tip: '精神强韧体质。心智+25，对魔女瘴气的抗性提升30%。' },
+  { id: 'merchant_heir', name: '商会少主', grade: 'rare', desc: '你是某个大型商会的继承人，从小耳濡目染经商之道。',
+    effects: {名望:25}, tags:['商业'], tip: '商会少主。名望+25，解锁大型商业事件。' },
+  { id: 'minor_noble', name: '下级贵族子嗣', grade: 'rare', desc: '你出生在下级贵族家庭，接受过良好的教育。',
+    effects: {名望:25}, tags:['贵族'], tip: '下级贵族子嗣。名望+25，解锁贵族政治事件。' },
+  { id: 'barrier_beginner', name: '结界初学', grade: 'rare', desc: '你掌握了基础结界术，可以制作简单的防护结界。',
+    effects: {灵力:20}, tags:['结界'], tip: '结界初学者。灵力+20，解锁结界制作事件。' },
+  { id: 'healer', name: '治愈适性', grade: 'rare', desc: '你对治愈魔法有天然的适性，治疗效果远超常人。',
+    effects: {灵力:15, 心智:10}, special:'治愈魔法效果+50%', tip: '治愈魔法适性。灵力+15、心智+10，治愈魔法效果提升50%。' },
+  { id: 'poison_resist', name: '毒抗体质', grade: 'rare', desc: '你的身体对各种毒素有极强的抵抗力。',
+    effects: {体能:10}, special:'毒素伤害-80%', tip: '毒抗体质。体能+10，毒素伤害降低80%。' },
+  { id: 'survival_expert', name: '野外生存专家', grade: 'rare', desc: '你在野外环境中如鱼得水，生存能力极强。',
+    effects: {体能:15, 心智:10}, special:'野外死亡概率-50%', tip: '野外生存专家。体能+15、心智+10，野外死亡概率降低50%。' },
+  { id: 'stealth', name: '潜行天赋', grade: 'rare', desc: '你天生脚步轻盈，善于隐藏自己的存在。',
+    effects: {体能:10, 心智:15}, special:'被发现概率-40%', tip: '潜行天赋。体能+10、心智+15，被发现概率降低40%。' },
+  { id: 'eloquence', name: '口才达人', grade: 'rare', desc: '你口才出众，擅长说服他人。',
+    effects: {名望:20, 心智:10}, special:'说服成功率+30%', tip: '口才达人。名望+20、心智+10，说服成功率提升30%。' },
+  { id: 'genius_memory', name: '记忆超群', grade: 'rare', desc: '你拥有过目不忘的记忆力，学习效率极高。',
+    effects: {心智:25}, special:'学习速度+50%', tip: '记忆超群。心智+25，学习速度提升50%。' },
+  { id: 'speed_talent', name: '速度天赋', grade: 'rare', desc: '你的速度远超常人，反应敏捷。',
+    effects: {体能:20}, special:'闪避概率+20%', tip: '速度天赋。体能+20，闪避概率提升20%。' },
+  { id: 'strength_talent', name: '力量天赋', grade: 'rare', desc: '你天生力大无穷，近战能力出众。',
+    effects: {体能:25}, special:'近战伤害+30%', tip: '力量天赋。体能+25，近战伤害提升30%。' },
+
+  // ===== 史诗天赋 (12个) =====
+  { id: 'high_magic', name: '高阶魔法适性', grade: 'epic', desc: '你拥有罕见的高阶魔法适性，是百年一遇的魔法天才。',
+    effects: {灵力:35}, special:'魔法学习成功率+40%', tip: '高阶魔法适性。灵力+35，魔法学习成功率提升40%。有成为大魔法使的潜质。' },
+  { id: 'half_elf', name: '半精灵纯正血脉', grade: 'epic', desc: '你拥有纯正的半精灵血脉，魔力强大但容易被歧视。',
+    effects: {灵力:30, 名望:-10}, special:'精灵契约概率+50%', tip: '半精灵血脉。灵力+30、名望-10（半精灵受歧视），精灵契约概率提升50%。' },
+  { id: 'knight_genius', name: '骑士道天才', grade: 'epic', desc: '你在骑士之道上天赋异禀，剑术精进极快。',
+    effects: {体能:35, 名望:20}, tags:['骑士'], special:'解锁剑圣传承事件', tip: '骑士道天才。体能+35、名望+20，有机会触发剑圣传承事件。' },
+  { id: 'royal_blood', name: '王族旁系血脉', grade: 'epic', desc: '你流淌着王族旁系的血液，拥有参与王选的资格。',
+    effects: {名望:35}, tags:['王选'], special:'解锁王选相关事件', tip: '王族旁系血脉。名望+35，解锁王选相关事件，有机会影响王国命运。' },
+  { id: 'miasma_resist', name: '抗瘴体质', grade: 'epic', desc: '你天生对魔女的瘴气有极强的抵抗力。',
+    effects: {心智:30}, special:'魔女瘴气抗性+70%', tip: '抗瘴体质。心智+30，对魔女瘴气抗性提升70%，可抵御大部分魔女侵蚀。' },
+  { id: 'beast_master', name: '魔兽使', grade: 'epic', desc: '你可以与强大魔兽建立契约，驱使它们为你战斗。',
+    effects: {灵力:25, 体能:10}, tags:['魔兽'], special:'可契约强大魔兽', tip: '魔兽使。灵力+25、体能+10，可以与强大的魔兽签订契约。' },
+  { id: 'danger_sense', name: '精准感知', grade: 'epic', desc: '你对危险有超乎常人的敏锐感知。',
+    effects: {心智:30}, special:'危险预警概率+60%', tip: '精准感知。心智+30，危险预警概率提升60%，几乎可以预知致命危险。' },
+  { id: 'tactical', name: '战术谋略', grade: 'epic', desc: '你拥有卓越的战术头脑，善于制定作战计划。',
+    effects: {心智:35}, special:'战斗胜率+40%', tip: '战术谋略。心智+35，战斗胜率提升40%，是天生的军师。' },
+  { id: 'mental_wall', name: '超强精神壁垒', grade: 'epic', desc: '你的精神壁垒坚不可摧，低级魔女的凝视对你无效。',
+    effects: {心智:40}, special:'完全免疫低级魔女凝视', tip: '超强精神壁垒。心智+40，完全免疫低级魔女凝视，精神系攻击大幅减弱。' },
+  { id: 'mana_regen', name: '高速玛那回复', grade: 'epic', desc: '你的玛那回复速度远超常人，可以频繁使用魔法。',
+    effects: {灵力:30}, special:'魔法消耗-30%', tip: '高速玛那回复。灵力+30，魔法消耗降低30%，可以持久战斗。' },
+  { id: 'sword_talent', name: '剑技天赋', grade: 'epic', desc: '你在剑术上天赋异禀，可以学习高阶剑技。',
+    effects: {体能:35}, tags:['剑技'], special:'解锁高级剑技事件', tip: '剑技天赋。体能+35，解锁高级剑技事件，有机会习得失传剑术。' },
+  { id: 'sanctuary_affinity', name: '圣域适性', grade: 'epic', desc: '你对圣域有天然的适性，可以通过圣域试炼。',
+    effects: {灵力:25, 心智:15}, tags:['圣域'], special:'解锁圣域试炼事件', tip: '圣域适性。灵力+25、心智+15，解锁圣域试炼事件，有机会揭开圣域之谜。' },
+
+  // ===== 传说天赋 (8个) =====
+  { id: 'death_return', name: '死亡回归', grade: 'legend', desc: '你拥有最特殊的能力——死亡后可以回溯时间，但每次使用代价沉重。',
+    effects: {}, special:'死亡后可回溯到安全节点，保留记忆，每次使用厄运值+10',
+    tip: '【本命核心天赋】死亡后可回溯到最近安全节点，保留死亡记忆。每次使用厄运值+10，命运会越来越残酷。这是改变一切的能力。' },
+  { id: 'witch_favor', name: '魔女微量眷顾', grade: 'legend', desc: '嫉妒魔女对你投来了注视，你获得了强大的力量，但代价是被诅咒。',
+    effects: {厄运值:20, 灵力:15, 体能:15, 心智:15, 名望:15},
+    special:'解锁魔女相关隐藏事件',
+    tip: '魔女的眷顾是双刃剑。所有属性+15，但厄运值+20。解锁魔女相关隐藏事件，命运将充满变数。' },
+  { id: 'gospel', name: '福音残页持有者', grade: 'legend', desc: '你持有魔女教的福音残页，上面记载着不可思议的知识。',
+    effects: {灵力:30, 心智:20}, tags:['福音'], special:'解锁福音书相关事件',
+    tip: '持有福音残页。灵力+30、心智+20，解锁福音书相关事件。福音书的内容会引导你的命运走向。' },
+  { id: 'spirit_contract', name: '精灵契约资质', grade: 'legend', desc: '你拥有与大精灵签订契约的资质。',
+    effects: {灵力:40}, special:'可与大精灵签订契约',
+    tip: '精灵契约资质。灵力+40，达到与大精灵签订契约的门槛。成功签约将获得强大的精灵之力。' },
+  { id: 'sword_saint_heir', name: '剑圣传承候补', grade: 'legend', desc: '你被认定为剑圣传承的候选人之一。',
+    effects: {体能:45, 名望:25}, tags:['剑圣'], special:'获得剑圣之剑碎片',
+    tip: '剑圣传承候补。体能+45、名望+25，获得剑圣之剑碎片。这是成为最强剑士的入场券。' },
+  { id: 'archmage', name: '大魔法使资质', grade: 'legend', desc: '你拥有成为大魔法使的顶级资质，可以学习禁忌魔法。',
+    effects: {灵力:50}, special:'可学习禁忌魔法',
+    tip: '大魔法使资质。灵力+50，达到学习禁忌魔法的门槛。禁忌魔法威力巨大但风险极高。' },
+  { id: 'fate_deflect', name: '命运偏折', grade: 'legend', desc: '你的命运线发生了偏折，致命事件的概率大幅降低。',
+    effects: {}, special:'厄运致死事件概率-50%，有概率触发命运反转',
+    tip: '命运偏折。所有厄运致死事件概率降低50%，极低概率触发命运反转——将厄运化为幸运。' },
+  { id: 'loop_observer', name: '轮回旁观者', grade: 'legend', desc: '你以旁观者的视角经历了无数次轮回，对这个世界了如指掌。',
+    effects: {灵力:20, 体能:20, 心智:20, 名望:20, 厄运值:0},
+    special:'隐藏事件概率+100%',
+    tip: '【多周目隐藏天赋】需重开10次解锁。所有属性+20，隐藏事件出现概率翻倍。轮回者独有的优势。' },
+
+  // ===== 负面天赋 (5个) =====
+  { id: 'witch_curse', name: '魔女诅咒体质', grade: 'negative', desc: '你天生被魔女的诅咒缠绕，命运坎坷。',
+    effects: {厄运值:30, 心智:-20}, tip: '被魔女诅咒。厄运值+30、心智-20，命运将异常艰难。' },
+  { id: 'doom_luck', name: '厄运缠身', grade: 'negative', desc: '你天生就是个倒霉蛋，坏事总能找到你。',
+    effects: {厄运值:40}, tip: '厄运缠身。厄运值+40，各种灾难事件概率大幅提升。' },
+  { id: 'fragile_mind', name: '精神脆弱', grade: 'negative', desc: '你的精神力异常脆弱，容易被外界影响。',
+    effects: {心智:-30}, special:'魔女瘴气抗性-50%',
+    tip: '精神脆弱。心智-30，魔女瘴气抗性降低50%，极易被精神攻击击溃。' },
+  { id: 'mana_block', name: '玛那阻塞', grade: 'negative', desc: '你的玛那通道被阻塞，完全无法使用魔法。',
+    effects: {灵力:-40}, special:'无法使用任何魔法',
+    tip: '玛那阻塞。灵力-40，完全无法使用任何魔法。在魔法世界这是致命的缺陷。' },
+  { id: 'world_reject', name: '被世界排斥', grade: 'negative', desc: '你隐约感觉到这个世界在排斥你的存在。',
+    effects: {灵力:-10, 体能:-10, 心智:-10, 名望:-10, 厄运值:20},
+    tip: '被世界排斥。所有属性-10、厄运值+20，仿佛这个世界不欢迎你。' },
+];
+
+// ============================================================
+//  数据层：五维属性系统
+// ============================================================
+
+/** 五维属性定义，含解释文本 */
+const ATTR_DEFS = {
+  灵力: {
+    icon: '🔮', color: '#7C4DFF',
+    desc: '玛那储量与魔法天赋',
+    thresholds: [
+      { min:0, max:19, label:'无法使用魔法', risk:'无法学习任何魔法，遇到魔法威胁基本无抵抗力' },
+      { min:20, max:49, label:'基础魔法', risk:'可学习低阶魔法，对魔法威胁有基本应对能力' },
+      { min:50, max:79, label:'高阶魔法', risk:'可学习高阶魔法，有成为优秀魔法使的潜质' },
+      { min:80, max:999, label:'大魔法使潜质', risk:'可学习禁忌魔法，有望成为大陆最强魔法使' },
+    ]
+  },
+  体能: {
+    icon: '⚔️', color: '#FF1744',
+    desc: '肉身强度与生存能力',
+    thresholds: [
+      { min:0, max:19, label:'体弱多病', risk:'极易夭折，遇到任何危险都可能丧命' },
+      { min:20, max:49, label:'普通人水平', risk:'可以正常生活，但面对战斗非常吃力' },
+      { min:50, max:79, label:'正规士兵', risk:'可以当正规士兵，有基本的战斗和生存能力' },
+      { min:80, max:999, label:'剑圣潜质', risk:'有成为剑圣的潜质，近战几乎无敌' },
+    ]
+  },
+  心智: {
+    icon: '🧠', color: '#448AFF',
+    desc: '精神韧性与判断力',
+    thresholds: [
+      { min:0, max:19, label:'易被精神污染', risk:'面对魔女瘴气几乎无抵抗力，极易精神崩溃' },
+      { min:20, max:49, label:'普通人水平', risk:'精神力正常，可以抵御轻微的精神影响' },
+      { min:50, max:79, label:'抵抗低级凝视', risk:'可抵抗低级魔女凝视，精神韧性较强' },
+      { min:80, max:999, label:'承受多次轮回', risk:'可承受多次轮回的精神损耗，几乎不受精神攻击影响' },
+    ]
+  },
+  名望: {
+    icon: '👑', color: '#FFD700',
+    desc: '社会地位与他人好感',
+    thresholds: [
+      { min:0, max:19, label:'被人轻视', risk:'社会地位极低，很难获得他人的信任和帮助' },
+      { min:20, max:49, label:'普通市民', risk:'正常的社会地位，可以参与普通社交活动' },
+      { min:50, max:79, label:'有一定声望', risk:'在社会上有一定影响力，可以接触到上层人物' },
+      { min:80, max:999, label:'影响王国决策', risk:'社会影响力极大，可以参与甚至左右王国重大决策' },
+    ]
+  },
+  厄运值: {
+    icon: '💀', color: '#FF1744',
+    desc: '被命运与魔女关注的程度（核心属性）',
+    isInverse: true, // 越高越危险
+    thresholds: [
+      { min:0, max:19, label:'平安顺遂', risk:'命运眷顾，灾难事件极少发生' },
+      { min:20, max:49, label:'偶有小灾', risk:'偶尔遭遇小麻烦，但基本无生命危险' },
+      { min:50, max:79, label:'危机四伏', risk:'经常遭遇危险事件，死亡概率大幅上升' },
+      { min:80, max:999, label:'九死一生', risk:'随时可能遭遇致命灾难，但极低概率触发命运反转' },
+    ]
+  },
+};
+
+// ============================================================
+//  数据层：年龄阶段系统
+// ============================================================
+
+const AGE_STAGES = [
+  { id:'infant',   name:'襁褓期', ageRange:[0,2],
+    desc:'无法自主行动，主要是家庭事件和天赋觉醒',
+    detail:'可能触发隐性诅咒，属性小幅波动。此阶段你只是一个婴儿，命运尚在沉睡。',
+    events:'家庭、天赋觉醒、隐性诅咒', icon:'👶' },
+  { id:'toddler',  name:'幼童期', ageRange:[3,6],
+    desc:'开始探索世界，主要是成长事件和村落事件',
+    detail:'初次接触玛那，基础属性开始成长。你对这个世界充满好奇。',
+    events:'成长、村落、玛那初感', icon:'🧒' },
+  { id:'child',    name:'孩童期', ageRange:[7,11],
+    desc:'学习启蒙阶段，主要是拜师事件和技能事件',
+    detail:'可能遭遇小魔兽，属性快速成长。这是打基础的关键时期。',
+    events:'拜师、技能、小型魔兽', icon:'📚' },
+  { id:'youth',    name:'少年期', ageRange:[12,16],
+    desc:'外出历练阶段，主要是相遇事件和求学事件',
+    detail:'初次接触原作角色，命运开始分叉。你的人生开始与这个世界的命运交织。',
+    events:'相遇、求学、原作角色初遇', icon:'🌟' },
+  { id:'young1',   name:'青年前期', ageRange:[17,22],
+    desc:'命运分叉阶段，主要是抉择事件和阵营事件',
+    detail:'触发主线名场面，高危事件开始出现。每一个选择都可能改变你的命运。',
+    events:'抉择、阵营、主线名场面', icon:'⚔️' },
+  { id:'young2',   name:'青年后期', ageRange:[23,30],
+    desc:'人生巅峰阶段，主要是战争事件和大事件',
+    detail:'决定人生走向，死亡事件概率大幅提升。这是最关键的十年。',
+    events:'战争、大事件、高死亡率', icon:'🔥' },
+  { id:'middle',   name:'中年期', ageRange:[31,45],
+    desc:'事业定型阶段，主要是地位事件和家庭事件',
+    detail:'为结局做铺垫，属性开始缓慢下降。你的人生已经步入正轨。',
+    events:'地位、家庭、属性下降', icon:'🏠' },
+  { id:'elder',    name:'晚年期', ageRange:[46,100],
+    desc:'归宿阶段，主要是传承事件和结局事件',
+    detail:'触发特殊彩蛋结局，自然死亡概率逐年增加。人生即将落幕。',
+    events:'传承、结局、特殊彩蛋', icon:'🌅' },
+];
+
+// ============================================================
+//  数据层：事件系统（120+事件）
+// ============================================================
+
+/**
+ * 事件类型：daily=日常, story=原作剧情, death=高危死亡, funny=搞笑奇葩
+ * 每个事件包含：id, name, type, stage(触发阶段), condition(触发条件), text(事件描述),
+ *   choices(选项数组，每个含text/result/effects)
+ */
+const EVENTS = [
+  // ========== 日常成长事件 (40个) ==========
+
+  // 襁褓期事件
+  { id:'d_baby_1', name:'天赋觉醒', type:'daily', stage:'infant',
+    condition:{}, text:'你出生的那一刻，空气中似乎涌动着微弱的玛那波动。你的天赋正在觉醒...',
+    choices:[ {text:'静静地感受', effects:{灵力:3}, result:'你隐约感受到了空气中的魔力流动。'} ] },
+  { id:'d_baby_2', name:'异色瞳孔', type:'daily', stage:'infant',
+    condition:{}, text:'你的眼睛呈现出罕见的异色，引起了周围人的注意。',
+    choices:[ {text:'无所谓', effects:{名望:2}, result:'有人说这是不祥之兆，也有人说这是天赋异禀的象征。'} ] },
+  { id:'d_baby_3', name:'魔女的气息', type:'daily', stage:'infant',
+    condition:{厄运值_min:20}, text:'深夜，你感受到了一股令人不安的气息。房间里的温度骤然下降。',
+    choices:[ {text:'放声大哭', effects:{厄运值:5}, result:'你的哭声引来了父母，那股气息悄然消散。但你隐约感觉到，有什么东西在注视着你。'} ] },
+  { id:'d_baby_4', name:'奇怪的梦', type:'daily', stage:'infant',
+    condition:{}, text:'你做了一个奇怪的梦，梦见自己站在一片白色的空间里，面前有一个影子在微笑。',
+    choices:[ {text:'继续睡觉', effects:{心智:2}, result:'梦中的影子消失了，但那种被注视的感觉久久不散。'} ] },
+  { id:'d_baby_5', name:'玛那水晶碎片', type:'daily', stage:'infant',
+    condition:{}, text:'你的父母发现你的摇篮里出现了一块微小的玛那水晶碎片。',
+    choices:[ {text:'收好它', effects:{灵力:5}, result:'这块水晶似乎与你产生了共鸣，你感觉体内的玛那活跃了一些。'} ] },
+
+  // 幼童期事件
+  { id:'d_child1_1', name:'捡到玛那水晶', type:'daily', stage:'toddler',
+    condition:{}, text:'你在森林边缘玩耍时，捡到了一块散发着微光的玛那水晶。',
+    choices:[ {text:'开心地收好', effects:{灵力:5}, result:'你感觉到一股温暖的力量流入体内。'} ] },
+  { id:'d_child1_2', name:'帮助迷路老人', type:'daily', stage:'toddler',
+    condition:{}, text:'你帮助了一位迷路的老人找到了回家的路。老人感激地摸了摸你的头。',
+    choices:[ {text:'微笑告别', effects:{名望:3, 心智:2}, result:'老人在背后喃喃自语："这孩子...眼神很特别..."'} ] },
+  { id:'d_child1_3', name:'树上摔落', type:'daily', stage:'toddler',
+    condition:{}, text:'你爬树掏鸟窝时不小心摔了下来，屁股着地。',
+    choices:[ {text:'拍拍灰站起来', effects:{体能:2}, result:'虽然摔得很疼，但你的身体变得更结实了。'} ] },
+  { id:'d_child1_4', name:'遇见小魔兽', type:'daily', stage:'toddler',
+    condition:{}, text:'你在田野里遇见了一只受伤的小魔兽，它用警惕的眼神看着你。',
+    choices:[
+      {text:'慢慢靠近喂食', effects:{灵力:3, 体能:2}, result:'小魔兽吃掉了你给的食物，对你低下了头。'},
+      {text:'远远观察', effects:{心智:2}, result:'你决定不冒险，远远观察后离开了。'}
+    ] },
+  { id:'d_child1_5', name:'第一次感受玛那', type:'daily', stage:'toddler',
+    condition:{灵力_min:10}, text:'你第一次清晰地感受到了空气中流动的玛那。它们像看不见的河流，在你身边缓缓流淌。',
+    choices:[ {text:'伸手去触碰', effects:{灵力:8}, result:'玛那回应了你的触碰，你的灵力得到了显著提升！'} ] },
+  { id:'d_child1_6', name:'被同龄人欺负', type:'daily', stage:'toddler',
+    condition:{}, text:'几个比你大的孩子欺负你，抢走了你的玩具。',
+    choices:[
+      {text:'勇敢反抗', effects:{体能:3, 心智:2}, result:'虽然挨了揍，但你没有退缩。孩子们觉得你不好欺负，以后不再找你麻烦了。'},
+      {text:'默默忍受', effects:{心智:-2}, result:'你忍下了这口气，但心里留下了阴影。'}
+    ] },
+  { id:'d_child1_7', name:'雨中的彩虹', type:'daily', stage:'toddler',
+    condition:{}, text:'一场大雨过后，天空出现了绚丽的彩虹。你听到了彩虹中隐约传来的歌声。',
+    choices:[ {text:'静静地欣赏', effects:{心智:3}, result:'那歌声让你的心灵得到了洗涤，你感觉精神力提升了一些。'} ] },
+
+  // 孩童期事件
+  { id:'d_kid_1', name:'村中老师教学', type:'daily', stage:'child',
+    condition:{}, text:'村里的老师开始教你读书写字。你学得很快。',
+    choices:[ {text:'认真学习', effects:{心智:5, 名望:2}, result:'老师夸你聪明好学，在村里小有名气。'} ] },
+  { id:'d_kid_2', name:'发现魔法书残页', type:'daily', stage:'child',
+    condition:{灵力_min:20}, text:'你在废弃的仓库里发现了一本破旧魔法书的残页，上面记载着一个基础魔法阵。',
+    choices:[
+      {text:'尝试画魔法阵', effects:{灵力:10, 心智:-3}, result:'你成功画出了魔法阵，但魔法失控差点伤到自己。'},
+      {text:'先仔细研究', effects:{灵力:5, 心智:5}, result:'你认真研究了魔法阵的原理，虽然没施展成功，但收获了知识。'}
+    ] },
+  { id:'d_kid_3', name:'小魔兽袭击', type:'daily', stage:'child',
+    condition:{}, text:'一群小型魔兽袭击了村庄边缘！村民们惊慌失措。',
+    choices:[
+      {text:'帮忙驱赶魔兽', effects:{体能:5, 名望:5, 心智:3}, result:'你和村民们一起赶走了魔兽。虽然受了点小伤，但赢得了村民的尊敬。'},
+      {text:'躲起来', effects:{心智:-3}, result:'你躲在地窖里度过了惊魂一刻。'}
+    ] },
+  { id:'d_kid_4', name:'拜师学习', type:'daily', stage:'child',
+    condition:{}, text:'一位流浪的武者路过村庄，愿意教孩子们基础格斗。',
+    choices:[ {text:'认真学习', effects:{体能:8}, result:'你学到了基础的格斗技巧，身体变得更灵活了。'} ] },
+  { id:'d_kid_5', name:'森林深处', type:'daily', stage:'child',
+    condition:{体能_min:25}, text:'你深入了村庄附近的森林，发现了一个隐藏的瀑布。',
+    choices:[
+      {text:'在瀑布下冥想', effects:{灵力:8, 心智:3}, result:'瀑布的水流声让你进入了深度冥想，你感受到了大自然中的玛那流动。'},
+      {text:'探查周围', effects:{体能:3, 名望:2}, result:'你在附近发现了一些稀有草药，带回村庄卖了个好价钱。'}
+    ] },
+  { id:'d_kid_6', name:'参加村落祭典', type:'daily', stage:'child',
+    condition:{}, text:'一年一度的村落祭典开始了，你在各种比赛中表现不错。',
+    choices:[ {text:'享受节日', effects:{名望:5, 心智:3}, result:'你在祭典上交到了不少朋友，心情愉快。'} ] },
+  { id:'d_kid_7', name:'第一次赚钱', type:'daily', stage:'child',
+    condition:{}, text:'你帮邻居家干了一整天的活，拿到了人生中第一笔报酬。',
+    choices:[ {text:'存起来', effects:{名望:2}, result:'你学会了储蓄的重要性。'} ] },
+  { id:'d_kid_8', name:'差点溺水', type:'daily', stage:'child',
+    condition:{}, text:'你在河边玩耍时差点溺水，幸好被路过的大人救起。',
+    choices:[ {text:'心有余悸', effects:{心智:5}, result:'这次经历让你深刻认识到了生命的脆弱。'} ] },
+
+  // 少年期事件
+  { id:'d_teen_1', name:'外出历练', type:'daily', stage:'youth',
+    condition:{}, text:'你离开了生活多年的村庄，踏上了外出历练的旅途。',
+    choices:[ {text:'坚定前行', effects:{体能:3, 心智:5}, result:'外面的世界比你想象的更加广阔，也更加危险。'} ] },
+  { id:'d_teen_2', name:'商队护卫', type:'daily', stage:'youth',
+    condition:{体能_min:30}, text:'你加入了一支商队担任护卫，一路上见识了不少风景。',
+    choices:[ {text:'认真护卫', effects:{体能:5, 名望:5}, result:'商队管事对你的表现很满意，多给了你一些报酬。'} ] },
+  { id:'d_teen_3', name:'街头卖艺', type:'daily', stage:'youth',
+    condition:{}, text:'你身上的钱快花光了，只好在街头卖艺赚钱。',
+    choices:[
+      {text:'表演武术', effects:{体能:3, 名望:5}, result:'你的武术表演吸引了不少观众。'},
+      {text:'讲故事', effects:{心智:3, 名望:5}, result:'你讲的故事引人入胜，赚到了不少打赏。'}
+    ] },
+  { id:'d_teen_4', name:'遭遇小偷', type:'daily', stage:'youth',
+    condition:{}, text:'一个小偷偷走了你的钱包！',
+    choices:[
+      {text:'追赶小偷', effects:{体能:5, 名望:3}, result:'你追上了小偷，要回了钱包，路人为你鼓掌。'},
+      {text:'算了', effects:{}, result:'你损失了一些钱财，但避免了可能的危险。'}
+    ] },
+  { id:'d_teen_5', name:'遇见吟游诗人', type:'daily', stage:'youth',
+    condition:{}, text:'一位吟游诗人给你讲述了露格尼卡王国的历史和英雄传说。',
+    choices:[ {text:'仔细聆听', effects:{心智:8, 名望:2}, result:'你对这个世界有了更深的了解，心智得到提升。'} ] },
+  { id:'d_teen_6', name:'魔兽试炼', type:'daily', stage:'youth',
+    condition:{体能_min:35}, text:'你遇到了一只中型魔兽，它挡住了你的去路。',
+    choices:[
+      {text:'与之战斗', effects:{体能:10, 心智:5}, result:'经过一番苦战，你击败了魔兽，实战经验大增！'},
+      {text:'绕道而行', effects:{心智:3}, result:'你明智地避开了危险。'}
+    ] },
+  { id:'d_teen_7', name:'参观魔法学院', type:'daily', stage:'youth',
+    condition:{灵力_min:30}, text:'你路过一座魔法学院，驻足观看学生们的魔法练习。',
+    choices:[ {text:'尝试入学测试', effects:{灵力:10, 名望:5}, result:'你通过了入学测试！虽然因为经济原因没有正式入学，但获得了旁听的机会。'} ] },
+  { id:'d_teen_8', name:'夜间修炼', type:'daily', stage:'youth',
+    condition:{灵力_min:20}, text:'你发现夜晚的玛那比白天更加活跃，于是开始了夜间修炼。',
+    choices:[ {text:'坚持修炼', effects:{灵力:8, 体能:-2}, result:'你的灵力得到了提升，但睡眠不足影响了体力。'} ] },
+
+  // 青年前期事件
+  { id:'d_young1_1', name:'加入佣兵团', type:'daily', stage:'young1',
+    condition:{体能_min:40}, text:'一个佣兵团看中了你的实力，邀请你加入。',
+    choices:[
+      {text:'加入', effects:{体能:8, 名望:10, 心智:5}, result:'你成为了佣兵团的一员，开始了刀口舔血的日子。'},
+      {text:'拒绝', effects:{}, result:'你决定继续独行。'}
+    ] },
+  { id:'d_young1_2', name:'学习高级魔法', type:'daily', stage:'young1',
+    condition:{灵力_min:50}, text:'一位隐居的魔法使愿意教你高阶魔法。',
+    choices:[ {text:'虚心学习', effects:{灵力:15, 心智:5}, result:'你学会了高阶魔法，实力大增！'} ] },
+  { id:'d_young1_3', name:'贵族宴会', type:'daily', stage:'young1',
+    condition:{名望_min:40}, text:'你被邀请参加了一场贵族宴会上，上流社会的大门向你敞开。',
+    choices:[
+      {text:'积极社交', effects:{名望:10, 心智:3}, result:'你结识了不少权贵人物。'},
+      {text:'观察形势', effects:{心智:8}, result:'你在宴会上看到了贵族之间的勾心斗角。'}
+    ] },
+  { id:'d_young1_4', name:'训练突破', type:'daily', stage:'young1',
+    condition:{体能_min:45}, text:'你在一次极限训练中突破了自己的极限！',
+    choices:[ {text:'继续突破', effects:{体能:12}, result:'你的体能获得了质的飞跃！'} ] },
+  { id:'d_young1_5', name:'精神试炼', type:'daily', stage:'young1',
+    condition:{心智_min:40}, text:'你进入了一处精神试炼之地，面对内心的恐惧。',
+    choices:[ {text:'直面恐惧', effects:{心智:15}, result:'你战胜了内心的恐惧，精神力大幅提升！'} ] },
+
+  // 青年后期事件
+  { id:'d_young2_1', name:'战争前夕', type:'daily', stage:'young2',
+    condition:{}, text:'王国边境传来战报，魔兽大举入侵。王国开始征兵。',
+    choices:[
+      {text:'应征入伍', effects:{体能:10, 名望:15, 心智:5}, result:'你加入了王国军，准备迎接大战。'},
+      {text:'观望', effects:{}, result:'你选择留在后方，静观其变。'}
+    ] },
+  { id:'d_young2_2', name:'战场洗礼', type:'daily', stage:'young2',
+    condition:{体能_min:50}, text:'你经历了一场激烈的战斗，从死人堆里爬了出来。',
+    choices:[ {text:'咬牙坚持', effects:{体能:8, 心智:10, 名望:10}, result:'你活了下来，但再也回不到从前了。战争改变了你。'} ] },
+  { id:'d_young2_3', name:'建立据点', type:'daily', stage:'young2',
+    condition:{名望_min:50}, text:'你决定建立自己的据点，收留战争中的难民。',
+    choices:[ {text:'全力经营', effects:{名望:15, 心智:5}, result:'你的据点逐渐壮大，成为了附近地区的希望。'} ] },
+
+  // 中年期事件
+  { id:'d_mid_1', name:'传授经验', type:'daily', stage:'middle',
+    condition:{}, text:'年轻人们向你请教人生经验。',
+    choices:[ {text:'悉心教导', effects:{名望:10, 心智:5}, result:'你将自己的经验传授给了下一代。'} ] },
+  { id:'d_mid_2', name:'身体下滑', type:'daily', stage:'middle',
+    condition:{}, text:'你发现自己的身体不如从前了，精力开始衰退。',
+    choices:[ {text:'坚持锻炼', effects:{体能:-3}, result:'虽然无法逆转衰老，但你减缓了衰退的速度。'} ] },
+  { id:'d_mid_3', name:'回顾往事', type:'daily', stage:'middle',
+    condition:{}, text:'你坐在夕阳下，回顾自己跌宕起伏的一生。',
+    choices:[ {text:'感慨万千', effects:{心智:8}, result:'回忆让你更加珍惜当下。'} ] },
+
+  // 晚年期事件
+  { id:'d_old_1', name:'写回忆录', type:'daily', stage:'elder',
+    condition:{}, text:'你决定写一本回忆录，记录自己的人生经历。',
+    choices:[ {text:'认真写作', effects:{名望:10, 心智:5}, result:'你的回忆录在民间广为流传。'} ] },
+  { id:'d_old_2', name:'安详的午后', type:'daily', stage:'elder',
+    condition:{}, text:'一个宁静的午后，你坐在门前晒着太阳，看着孩子们嬉戏。',
+    choices:[ {text:'享受当下', effects:{心智:5}, result:'这也许就是幸福的模样。'} ] },
+
+  // ========== 原作剧情事件 (40个) ==========
+
+  // 少年期剧情
+  { id:'s_teen_1', name:'偶遇银发少女', type:'story', stage:'youth',
+    condition:{名望_min:30}, text:'你在王都街头遇到了一位银发半精灵少女。她似乎在找什么东西，表情焦虑。你认出了她——那是参与王选的候选人之一，爱蜜莉雅。',
+    choices:[
+      {text:'上前帮助她', effects:{名望:10, 心智:5}, tag:'emilia', result:'爱蜜莉雅感激地向你道谢。你注意到她的半精灵特征——银色长发和紫色眼瞳。这是一段缘分的开始。'},
+      {text:'假装没看见', effects:{}, result:'你从她身边走过，什么都没发生。'},
+      {text:'试图偷窃她的徽章', effects:{名望:-20, 体能:-10, 厄运值:10}, result:'你伸出手的瞬间，一股寒气袭来——是帕克！你被冻伤了手，狼狈逃走。'}
+    ] },
+  { id:'s_teen_2', name:'遇见菲力克斯', type:'story', stage:'youth',
+    condition:{名望_min:25}, text:'你在骑士团驻地附近遇到了猫耳骑士菲力克斯。他对你露出了意味深长的微笑。',
+    choices:[
+      {text:'友好打招呼', effects:{名望:5}, tag:'felix', result:'"喵~你是新来的吗？"菲力克斯用他独特的方式和你聊了几句。'},
+      {text:'保持距离', effects:{}, result:'你礼貌地点了点头就离开了。'}
+    ] },
+  { id:'s_teen_3', name:'王选消息', type:'story', stage:'youth',
+    condition:{名望_min:35}, text:'你听到了震动王国的消息——国王已经驾崩，龙历石上出现了预言，五位王选候选人即将展开角逐。',
+    choices:[
+      {text:'关注王选动态', effects:{名望:5, 心智:5}, result:'你开始密切关注王选的动向，为将来的选择做准备。'},
+      {text:'与我何干', effects:{}, result:'你对政治不感兴趣，继续过自己的日子。'}
+    ] },
+  { id:'s_teen_4', name:'罗兹瓦尔宅邸传闻', type:'story', stage:'youth',
+    condition:{}, text:'你听到了关于边境伯罗兹瓦尔宅邸的传闻——那里闹鬼，女仆们会杀人，还有人说那里藏着不可告人的秘密。',
+    choices:[
+      {text:'感兴趣，记下了', effects:{心智:3}, result:'你将这个传闻记在了心里。也许有一天你会亲自去验证。'},
+      {text:'不感兴趣', effects:{}, result:'你觉得这只是无聊的谣言。'}
+    ] },
+
+  // 青年前期剧情
+  { id:'s_young1_1', name:'罗兹瓦尔邀请', type:'story', stage:'young1',
+    condition:{tag:'emilia'}, text:'罗兹瓦尔·L·梅札斯派人送来邀请函，请你到他的宅邸做客。信中暗示这与王选有关。',
+    choices:[
+      {text:'接受邀请', effects:{名望:15, 厄运值:15}, tag:'mansion', result:'你踏入了罗兹瓦尔宅邸的大门。华丽的建筑背后，隐藏着致命的轮回陷阱。你的厄运值大幅上升。'},
+      {text:'婉言拒绝', effects:{}, result:'你礼貌地回绝了邀请，远离了那个是非之地。'}
+    ] },
+  { id:'s_young1_2', name:'宅邸的日常', type:'story', stage:'young1',
+    condition:{tag:'mansion'}, text:'你在罗兹瓦尔宅邸住了下来。蕾姆和拉姆负责照料日常起居，但你总觉得蕾姆看你的眼神带着一丝警惕。',
+    choices:[
+      {text:'主动与蕾姆交好', effects:{名望:5, 心智:5}, result:'你努力与蕾姆建立信任关系。虽然进展缓慢，但她对你的敌意似乎减少了一些。'},
+      {text:'保持正常', effects:{}, result:'你正常地生活，没有特别在意蕾姆的态度。'}
+    ] },
+  { id:'s_young1_3', name:'禁书库', type:'story', stage:'young1',
+    condition:{tag:'mansion', 灵力_min:40}, text:'你误入了罗兹瓦尔宅邸的禁书库。一位娇小的绿发少女——碧翠丝正坐在书架间等你。',
+    choices:[
+      {text:'恭敬地请教', effects:{灵力:15, 心智:5}, result:'碧翠丝虽然嘴上说"真烦人"，但还是教了你一些魔法知识。'},
+      {text:'赶紧离开', effects:{}, result:'碧翠丝把你传送了出去。你感觉到了强大魔力的余韵。'},
+      {text:'想偷书', effects:{灵力:-10, 体能:-5, 厄运值:10}, result:'碧翠丝愤怒地把你弹飞了出去。你在墙上砸出了一个人形坑。'}
+    ] },
+  { id:'s_young1_4', name:'王选会议', type:'story', stage:'young1',
+    condition:{名望_min:50}, text:'你获准旁观了一场王选会议。五位候选人各显神通——爱蜜莉雅、库珥修、安娜塔西亚、普莉希拉、菲鲁特。',
+    choices:[
+      {text:'支持爱蜜莉雅', effects:{名望:5}, tag:'emilia_support', result:'你表明了立场。虽然只是微不足道的支持，但爱蜜莉雅向你投来了感激的目光。'},
+      {text:'支持库珥修', effects:{名望:5}, tag:'crusch_support', result:'你被库珥修的气魄所折服。'},
+      {text:'保持中立', effects:{心智:5}, result:'你明智地保持了中立，观察各方势力的博弈。'}
+    ] },
+  { id:'s_young1_5', name:'与菜月昴相遇', type:'story', stage:'young1',
+    condition:{}, text:'你在王都遇到了一个穿着奇怪的少年——菜月昴。他看起来和你一样，不属于这个世界。',
+    choices:[
+      {text:'与他交流', effects:{心智:10, 名望:5}, tag:'subaru', result:'你和昴聊了很久。你知道他也经历过死亡回归。你们之间有一种同病相怜的默契。'},
+      {text:'觉得他很吵', effects:{}, result:'你避开了这个话痨少年。'}
+    ] },
+  { id:'s_young1_6', name:'白鲸情报', type:'story', stage:'young1',
+    condition:{名望_min:40}, text:'你获得了关于三大魔兽之一"白鲸"的情报。据说它在梅札斯领附近出没。',
+    choices:[
+      {text:'收集更多情报', effects:{心智:10, 名望:5}, result:'你深入调查白鲸的情报，为将来的讨伐战做准备。'},
+      {text:'远离', effects:{}, result:'你明智地选择了远离危险。'}
+    ] },
+
+  // 青年后期剧情
+  { id:'s_young2_1', name:'白鲸讨伐战', type:'story', stage:'young2',
+    condition:{体能_min:50, 名望_min:45}, text:'讨伐白鲸的大军已经集结。这是一场关乎王国命运的战斗。你决定参加吗？',
+    choices:[
+      {text:'加入讨伐军', effects:{体能:15, 名望:20, 心智:10, 厄运值:15}, tag:'white_whale', result:'你参加了白鲸讨伐战！在激烈的战斗中，你亲眼见证了白鲸的恐怖。最终，白鲸被成功讨伐！你功不可没。'},
+      {text:'留在后方', effects:{}, result:'你选择留在后方，等待前线的消息。'}
+    ] },
+  { id:'s_young2_2', name:'魔女教袭击', type:'story', stage:'young2',
+    condition:{厄运值_min:40}, text:'魔女教大罪司教率领教徒袭击了你所在的地区！到处是火焰和尖叫。',
+    choices:[
+      {text:'奋力抵抗', effects:{体能:-10, 心智:10, 名望:15, 厄运值:10}, result:'你拼死抵抗，保护了不少平民。但大罪司教的力量远超想象，你身负重伤。'},
+      {text:'带领平民逃难', effects:{名望:10, 心智:5}, result:'你带领平民撤离了危险区域，成功保住了大部分人的性命。'}
+    ] },
+  { id:'s_young2_3', name:'圣域之谜', type:'story', stage:'young2',
+    condition:{灵力_min:50, 心智_min:45}, text:'你找到了通往圣域的入口。圣域是一个被结界保护的神秘区域，里面住着亚人族的后裔。',
+    choices:[
+      {text:'进入圣域', effects:{灵力:15, 心智:10, 厄运值:10}, tag:'sanctuary', result:'你进入了圣域，面对试炼。这里隐藏着罗兹瓦尔家族的黑暗秘密。'},
+      {text:'在外围探查', effects:{灵力:5}, result:'你在圣域外围探查了一番，收集到了一些有用的情报。'}
+    ] },
+  { id:'s_young2_4', name:'遇见剑圣', type:'story', stage:'young2',
+    condition:{体能_min:60}, text:'你遇到了王国最强的剑士——剑圣莱因哈鲁特。他的存在本身就像是一把出鞘的利剑。',
+    choices:[
+      {text:'请求切磋', effects:{体能:15, 心智:10, 名望:10}, result:'虽然你完全不是对手，但莱因哈鲁特温和地指导了你几招。你受益匪浅。'},
+      {text:'远远观摩', effects:{体能:5, 心智:5}, result:'你远远观看了剑圣的训练，领悟到了一些剑术的精髓。'}
+    ] },
+  { id:'s_young2_5', name:'库珥修的请求', type:'story', stage:'young2',
+    condition:{名望_min:55, tag:'crusch_support'}, text:'库珥修亲自找到你，请求你协助完成一项秘密任务。',
+    choices:[
+      {text:'答应帮忙', effects:{名望:15, 心智:10, 体能:5}, tag:'crusch_mission', result:'你完成了库珥修交办的任务，赢得了她的信任。'},
+      {text:'婉拒', effects:{}, result:'你礼貌地拒绝了。'}
+    ] },
+  { id:'s_young2_6', name:'强欲魔女的残影', type:'story', stage:'young2',
+    condition:{厄运值_min:50}, text:'你在一个深夜突然感受到了一股强烈的注视。空气中弥漫着紫色的瘴气——强欲魔女艾姬多娜的残影出现了！',
+    choices:[
+      {text:'直面残影', effects:{灵力:15, 心智:15, 厄运值:15}, result:'残影问了你一个问题："你想要什么？"你的回答让残影微微一笑，然后消散了。你获得了禁忌的知识。'},
+      {text:'全力逃跑', effects:{心智:-5, 厄运值:5}, result:'你拼命逃出了瘴气范围，但那股注视的感觉持续了数日才消散。'}
+    ] },
+  { id:'s_young2_7', name:'嫉妒魔女的低语', type:'story', stage:'young2',
+    condition:{厄运值_min:70}, text:'深夜，你听到了一个声音在耳畔低语："来吧...到我身边来..."那是嫉妒魔女莎缇拉的声音。你的身体开始不自主地颤抖。',
+    choices:[
+      {text:'用意志力抵抗', effects:{心智:20, 厄运值:10}, result:'你拼尽全力抵抗住了诱惑。但你知道，她还会再来找你。'},
+      {text:'无法抗拒', effects:{厄运值:20, 灵力:10}, result:'你被声音所迷惑，走近了那片紫色的雾气...当你回过神来时，已经过去了三天。你获得了力量，但代价未知。'}
+    ] },
+
+  // 中年期剧情
+  { id:'s_mid_1', name:'王选决战', type:'story', stage:'middle',
+    condition:{名望_min:60}, text:'王选进入了白热化阶段，五位候选人的支持者们爆发了激烈的冲突。',
+    choices:[
+      {text:'积极参与', effects:{名望:15, 心智:10}, result:'你在王选中发挥了重要作用，成为了不可忽视的力量。'},
+      {text:'静观其变', effects:{心智:5}, result:'你选择在旁观望，等待最佳时机。'}
+    ] },
+  { id:'s_mid_2', name:'传功授业', type:'story', stage:'middle',
+    condition:{灵力_min:60}, text:'一位年轻的魔法学徒慕名而来，请求你传授魔法。',
+    choices:[ {text:'倾囊相授', effects:{名望:10, 心智:10}, result:'你将自己的魔法知识传授给了下一代。看着年轻人成长，你感到无比欣慰。'} ] },
+  { id:'s_mid_3', name:'旧友重逢', type:'story', stage:'middle',
+    condition:{tag:'subaru'}, text:'你在王都意外重逢了菜月昴。他看起来老了很多，眼神中多了几分沧桑。"你也还活着啊。"他笑着说。',
+    choices:[ {text:'与他把酒言欢', effects:{心智:15, 名望:5}, result:'你们聊了一整夜，分享各自的经历。有些东西，只有经历过轮回的人才能理解。'} ] },
+
+  // 晚年期剧情
+  { id:'s_old_1', name:'王者归来', type:'story', stage:'elder',
+    condition:{名望_min:70}, text:'新王登基，你被邀请出席加冕典礼。回首半生，你在这个世界留下了不可磨灭的印记。',
+    choices:[ {text:'欣然前往', effects:{名望:15, 心智:10}, result:'你在典礼上接受了新王的嘉奖。你的一生，终于有了一个完美的注脚。'} ] },
+  { id:'s_old_2', name:'最后的剑', type:'story', stage:'elder',
+    condition:{体能_min:60}, text:'你的身体已经不再年轻，但你决定在人生的最后阶段完成一件未了之事——铸造一把属于自己的剑。',
+    choices:[ {text:'倾尽心血', effects:{名望:15, 心智:10}, result:'你铸成了一把传世之剑。剑身上刻着你一生的故事。'} ] },
+
+  // ========== 高危死亡事件 (20个) ==========
+
+  { id:'death_1', name:'白鲸吞噬', type:'death', stage:'young2',
+    condition:{厄运值_min:60}, text:'迷雾突然笼罩了你所在的区域。你什么都看不见，然后——白鲸从迷雾中出现，巨大的嘴巴向你吞噬而来！',
+    choices:[ {text:'无处可逃', effects:{}, result:'你被白鲸的迷雾吞噬，成为了白鲸的一部分。', isDeath:true, deathReason:'被白鲸的迷雾吞噬' } ] },
+  { id:'death_2', name:'大罪司教袭击', type:'death', stage:'young1',
+    condition:{厄运值_min:70}, text:'魔女教大罪司教出现在你面前。他的身上散发着令人窒息的瘴气。"哦？又一个有趣的灵魂。"',
+    choices:[ {text:'无法抵抗', effects:{}, result:'大罪司教轻而易举地夺走了你的生命。', isDeath:true, deathReason:'被魔女教大罪司教杀死' } ] },
+  { id:'death_3', name:'魔女凝视', type:'death', stage:'infant',
+    condition:{厄运值_min:50, 心智_max:30}, text:'你感受到了来自深渊的注视。嫉妒魔女的目光穿透了时空，直接灼烧着你的灵魂。',
+    choices:[ {text:'精神崩溃', effects:{}, result:'你被魔女的凝视击溃了精神，意识消散在无尽的黑暗中。', isDeath:true, deathReason:'被魔女的凝视击溃精神' } ] },
+  { id:'death_4', name:'魔兽群袭', type:'death', stage:'child',
+    condition:{厄运值_min:45, 体能_max:25}, text:'一群饥饿的魔兽包围了你！它们眼中闪烁着嗜血的光芒。',
+    choices:[ {text:'无力抵抗', effects:{}, result:'你被魔兽群撕碎，成为了它们的食物。', isDeath:true, deathReason:'被魔兽群袭击致死' } ] },
+  { id:'death_5', name:'瘴气侵蚀', type:'death', stage:'youth',
+    condition:{厄运值_min:55, 心智_max:35}, text:'你不知不觉走入了一片充满魔女瘴气的区域。紫色的迷雾开始侵蚀你的身体和灵魂。',
+    choices:[ {text:'无法自拔', effects:{}, result:'瘴气彻底侵蚀了你的身体，你变成了一具行尸走肉。', isDeath:true, deathReason:'被魔女瘴气侵蚀致死' } ] },
+  { id:'death_6', name:'暗杀', type:'death', stage:'young1',
+    condition:{厄运值_min:60, 名望_min:40}, text:'一把匕首从暗处刺来！你完全来不及反应。有人不希望你活着。',
+    choices:[ {text:'来不及反应', effects:{}, result:'匕首刺穿了你的心脏。你甚至不知道凶手是谁。', isDeath:true, deathReason:'被暗杀' } ] },
+  { id:'death_7', name:'诅咒发作', type:'death', stage:'toddler',
+    condition:{tag:'witch_curse'}, text:'你身上的魔女诅咒突然发作了！剧烈的疼痛席卷全身。',
+    choices:[ {text:'无力抵抗', effects:{}, result:'诅咒彻底吞噬了你年幼的生命。', isDeath:true, deathReason:'魔女诅咒发作致死' } ] },
+  { id:'death_8', name:'魔法失控', type:'death', stage:'child',
+    condition:{灵力_min:40, 厄运值_min:40}, text:'你体内的玛那突然暴走！强大的魔力在你体内横冲直撞。',
+    choices:[ {text:'无法控制', effects:{}, result:'魔法失控引发了大爆炸，你被自己的力量吞噬了。', isDeath:true, deathReason:'玛那暴走致死' } ] },
+  { id:'death_9', name:'山崩', type:'death', stage:'youth',
+    condition:{厄运值_min:50}, text:'你正在山路行走，突然脚下的大地开始颤抖。山崩了！',
+    choices:[ {text:'来不及逃跑', effects:{}, result:'你被山石掩埋，永远留在了这座山里。', isDeath:true, deathReason:'山崩致死' } ] },
+  { id:'death_10', name:'食物中毒', type:'death', stage:'toddler',
+    condition:{厄运值_min:40, 体能_max:15}, text:'你误食了一种有毒的蘑菇。毒素迅速蔓延全身。',
+    choices:[ {text:'无力回天', effects:{}, result:'毒素夺走了你年幼的生命。', isDeath:true, deathReason:'食物中毒致死' } ] },
+  { id:'death_11', name:'洪水', type:'death', stage:'child',
+    condition:{厄运值_min:45}, text:'暴雨导致河水暴涨，洪水冲向了你所在的村庄！',
+    choices:[ {text:'被洪水冲走', effects:{}, result:'你被汹涌的洪水卷走，再也无法回来。', isDeath:true, deathReason:'被洪水冲走溺亡' } ] },
+  { id:'death_12', name:'龙的吐息', type:'death', stage:'young2',
+    condition:{厄运值_min:75}, text:'天空突然暗了下来。一头巨龙飞过你的头顶，灼热的龙息向你喷来！',
+    choices:[ {text:'无法躲避', effects:{}, result:'龙息将你化为灰烬。', isDeath:true, deathReason:'被龙息化为灰烬' } ] },
+  { id:'death_13', name:'大罪司教的诅咒', type:'death', stage:'young2',
+    condition:{厄运值_min:65, 心智_max:50}, text:'怠惰大罪司教培提尔其乌斯的手指伸向了你。"这是爱啊！"',
+    choices:[ {text:'被不可见之手抓住', effects:{}, result:'不可见之手捏碎了你的内脏。培提尔其乌斯笑着说："你感受到了爱吗？"', isDeath:true, deathReason:'被怠惰大罪司教杀死' } ] },
+  { id:'death_14', name:'暴食吞噬', type:'death', stage:'young2',
+    condition:{厄运值_min:70}, text:'暴食大罪司教出现在你面前。"你的存在，看起来很美味呢~"',
+    choices:[ {text:'无法抵抗', effects:{}, result:'你的名字和存在被暴食大罪司教吞噬。没有人再记得你。', isDeath:true, deathReason:'被暴食大罪司教吞噬存在' } ] },
+  { id:'death_15', name:'愤怒的业火', type:'death', stage:'young1',
+    condition:{厄运值_min:65}, text:'愤怒大罪司教的怒火化作火焰，向你席卷而来。',
+    choices:[ {text:'被火焰吞噬', effects:{}, result:'你在愤怒的业火中化为灰烬。', isDeath:true, deathReason:'被愤怒大罪司教的业火烧死' } ] },
+  { id:'death_16', name:'嫉妒之手', type:'death', stage:'young1',
+    condition:{厄运值_min:80}, text:'紫色的手从虚空中伸出，紧紧地缠住了你。嫉妒魔女莎缇拉的力量将你拖入了深渊。',
+    choices:[ {text:'被拖入深渊', effects:{}, result:'你被嫉妒魔女拖入了禁书库的深处，永远无法回来。', isDeath:true, deathReason:'被嫉妒魔女拖入深渊' } ] },
+  { id:'death_17', name:'强欲的代价', type:'death', stage:'young2',
+    condition:{厄运值_min:60, 灵力_min:50}, text:'你试图学习禁忌魔法，但力量不够强大。禁忌魔法反噬了你。',
+    choices:[ {text:'无法承受', effects:{}, result:'禁忌魔法的力量撕裂了你的灵魂。', isDeath:true, deathReason:'禁忌魔法反噬致死' } ] },
+  { id:'death_18', name:'圣域崩溃', type:'death', stage:'young2',
+    condition:{tag:'sanctuary', 厄运值_min:55}, text:'圣域的结界突然崩溃，被封印的力量失控了。你正处于崩溃的中心。',
+    choices:[ {text:'被卷入其中', effects:{}, result:'你被圣域崩溃的力量撕成了碎片。', isDeath:true, deathReason:'圣域崩溃致死' } ] },
+  { id:'death_19', name:'衰老', type:'death', stage:'elder',
+    condition:{}, text:'你的身体终于到了极限。岁月不饶人，这一天终于来了。',
+    choices:[ {text:'安详地闭上眼睛', effects:{}, result:'你在睡梦中安然离世，走完了这波澜壮阔的一生。', isDeath:true, deathReason:'自然衰老死亡', isNatural:true } ] },
+  { id:'death_20', name:'命运锁定', type:'death', stage:'young2',
+    condition:{厄运值_min:85}, text:'你感觉到命运之线紧紧缠住了你。无论你怎么挣扎，都无法逃脱。死神已经来到你的身边。',
+    choices:[ {text:'无力反抗命运', effects:{}, result:'你被命运的力量碾碎。在死亡的瞬间，你似乎看到了无数条平行的世界线...', isDeath:true, deathReason:'被命运碾碎' } ] },
+
+  // ========== 戏剧性搞笑事件 (20个) ==========
+
+  { id:'f_1', name:'碰瓷骑士', type:'funny', stage:'youth',
+    condition:{}, text:'你突发奇想，决定碰瓷一位路过的骑士。你假装被他撞倒，躺在地上大喊大叫。',
+    choices:[ {text:'继续演戏', effects:{名望:-5, 体能:-3}, result:'骑士一脸无语地把你抓起来关了三天禁闭。你再也不敢碰瓷了。'} ] },
+  { id:'f_2', name:'吐槽魔女', type:'funny', stage:'youth',
+    condition:{}, text:'你在酒馆里喝多了，当众吐槽嫉妒魔女长得不如其他魔女好看。话音刚落，空气突然变冷了。',
+    choices:[ {text:'赶紧改口', effects:{心智:-5, 厄运值:5}, result:'你被隔空凝视了整整三天，吓得不敢合眼。从此你再也不敢乱说话了。'} ] },
+  { id:'f_3', name:'偷帕克的毛', type:'funny', stage:'youth',
+    condition:{}, text:'你看到帕克毛茸茸的样子，忍不住伸手想薅它的毛。',
+    choices:[ {text:'伸手去薅', effects:{体能:-5}, result:'帕克冻伤了你的手。"小孩子不可以这样做喵~"帕克笑眯眯地说。你的手肿了一个星期。'} ] },
+  { id:'f_4', name:'魔法药水事故', type:'funny', stage:'child',
+    condition:{灵力_min:15}, text:'你不小心喝下了一瓶来路不明的魔法药水。你感觉身体在发生变化...',
+    choices:[ {text:'等待变化', effects:{}, result:'你变成了猫耳娘整整三天！虽然变回来了，但那三天的记忆让你永生难忘。获得成就：【魔法少女/少年体验卡】', achievement:'cat_ear' } ] },
+  { id:'f_5', name:'挑衅大罪司教', type:'funny', stage:'young1',
+    condition:{心智_min:30}, text:'你在路上遇到了怠惰大罪司教培提尔其乌斯。不知道哪来的勇气，你嘴硬地对他喊道："你这个疯子！"',
+    choices:[ {text:'继续嘴硬', effects:{心智:10, 厄运值:15}, result:'培提尔其乌斯歪着头看了你一会儿，然后说："你的眼神里没有爱...太无聊了。"然后竟然走了！你嘴硬成功了，但厄运值暴涨。'} ] },
+  { id:'f_6', name:'摆烂大师', type:'funny', stage:'young2',
+    condition:{厄运值_min:30, 体能_max:40}, text:'所有人都在为即将到来的灾难做准备，而你选择了——摆烂。',
+    choices:[ {text:'继续摆烂', effects:{灵力:5, 体能:5, 心智:5, 名望:5}, result:'令人震惊的是，所有的灾难都完美避开了你！你靠摆烂躲过了所有宿命灾难。获得称号：【摆烂大师】', achievement:'slacker' } ] },
+  { id:'f_7', name:'误入女装店', type:'funny', stage:'youth',
+    condition:{}, text:'你迷路了，误入了一家女装店。店员热情地向你推荐最新款。',
+    choices:[ {text:'试穿看看', effects:{名望:3}, result:'你穿上女装后竟然意外地好看...路人都在看你。不知道该高兴还是难过。'} ] },
+  { id:'f_8', name:'和魔兽吵架', type:'funny', stage:'child',
+    condition:{}, text:'你遇到了一只看起来很凶的魔兽，但你不知为何和它大眼瞪小眼对峙了起来。',
+    choices:[ {text:'继续瞪', effects:{心智:5}, result:'令人惊讶的是，魔兽先移开了目光！你竟然在和魔兽的对视中赢了！'} ] },
+  { id:'f_9', name:'被雷劈', type:'funny', stage:'youth',
+    condition:{厄运值_min:25}, text:'你走在路上，突然天空劈下一道闪电，正中你的头顶！',
+    choices:[ {text:'???', effects:{灵力:5, 体能:-5}, result:'你居然没有死！而且被雷劈之后，你的玛那感知能力增强了。这就是因祸得福吗？'} ] },
+  { id:'f_10', name:'发现隐藏宝箱', type:'funny', stage:'youth',
+    condition:{}, text:'你在路边的草丛里发现了一个宝箱！上面写着"绝对不是陷阱"。',
+    choices:[
+      {text:'打开它', effects:{名望:10}, result:'宝箱里居然真的有金币！你发财了！'},
+      {text:'觉得是陷阱', effects:{心智:3}, result:'你谨慎地离开了。后来听说有人打开了同样的宝箱，里面是炸弹。你庆幸自己的谨慎。'}
+    ] },
+  { id:'f_11', name:'跟拉姆拌嘴', type:'funny', stage:'young1',
+    condition:{tag:'mansion'}, text:'你和拉姆拌嘴了。"你真是个无用之人。"拉姆冷冷地说。',
+    choices:[ {text:'回嘴', effects:{心智:5}, result:'"彼此彼此。"你回了一句。拉姆愣了一下，然后嘴角微微上扬。你赢了这一回合。'} ] },
+  { id:'f_12', name:'蕾姆的铁球', type:'funny', stage:'young1',
+    condition:{tag:'mansion'}, text:'你无意中走进了蕾姆的房间，看到了角落里那个巨大的流星锤。蕾姆微笑着说："这个是用来教育不听话的人的哦~"',
+    choices:[ {text:'赶紧道歉退出', effects:{心智:3}, result:'你以最快的速度退出了房间。蕾姆的微笑让你后背发凉。'} ] },
+  { id:'f_13', name:'碧翠丝的恶作剧', type:'funny', stage:'young1',
+    condition:{tag:'mansion'}, text:'碧翠丝把你传送到了宅邸的屋顶上。"哼，这是对你打扰贝蒂看书的惩罚。"',
+    choices:[ {text:'在屋顶吹风', effects:{心智:3, 灵力:3}, result:'你在屋顶上看到了日落的美景。虽然下不来，但景色真的很美。'} ] },
+  { id:'f_14', name:'误入魔女茶会', type:'funny', stage:'young2',
+    condition:{厄运值_min:40}, text:'你不知不觉走进了一个诡异的空间。面前摆着茶具，七个空座位围绕着桌子。空气中弥漫着令人不安的甜香。',
+    choices:[
+      {text:'坐下喝茶', effects:{灵力:10, 心智:10, 厄运值:10}, result:'你端起茶杯喝了一口。味道...出乎意料地好。当你放下杯子时，已经回到了现实。你的嘴角还留着蛋糕的碎屑。'},
+      {text:'赶紧离开', effects:{心智:5}, result:'你的直觉告诉你，坐下去就回不来了。你转身就跑。'}
+    ] },
+  { id:'f_15', name:'全民偶像', type:'funny', stage:'middle',
+    condition:{名望_min:60}, text:'不知道怎么回事，你在这个世界成为了一个"网红"。走在路上会有人找你签名。',
+    choices:[ {text:'享受被追捧', effects:{名望:10}, result:'你的人气越来越高，但随之而来的是各种奇怪的绯闻。'} ] },
+  { id:'f_16', name:'比武招亲误会', type:'funny', stage:'young1',
+    condition:{体能_min:35}, text:'你以为是普通的比武大会，兴冲冲地参加了。结果到了现场才发现——这是比武招亲！',
+    choices:[
+      {text:'硬着头皮打', effects:{名望:10, 体能:5}, result:'你一路打进了决赛。对方家长对你很满意...等等，你根本不知道对方是谁！'},
+      {text:'赶紧弃权', effects:{}, result:'你红着脸逃离了现场。'}
+    ] },
+  { id:'f_17', name:'被小孩子崇拜', type:'funny', stage:'young2',
+    condition:{名望_min:35}, text:'一群小孩子把你当成了英雄，天天跟在你屁股后面。',
+    choices:[ {text:'带他们玩', effects:{名望:5, 心智:5}, result:'你成了孩子们的偶像。虽然有点烦，但心里暖暖的。'} ] },
+  { id:'f_18', name:'误喝药水', type:'funny', stage:'young1',
+    condition:{}, text:'你误喝了一瓶药水，发现自己变成了透明人！效果将持续24小时。',
+    choices:[
+      {text:'到处恶作剧', effects:{名望:-5, 心智:5}, result:'你利用隐身能力到处恶作剧，被发现后名望大跌。'},
+      {text:'安静等待', effects:{心智:3}, result:'你安静地等了24小时，药效消失后一切恢复正常。'}
+    ] },
+  { id:'f_19', name:'跟龙打赌', type:'funny', stage:'young2',
+    condition:{心智_min:40}, text:'你遇到了一头看起来很和善的龙。它竟然要跟你打赌——猜硬币正反面。',
+    choices:[
+      {text:'正面', effects:{名望:15}, result:'你猜对了！龙愿赌服输，送了你一片龙鳞作为纪念。这可是无价之宝！'},
+      {text:'反面', effects:{体能:5}, result:'你猜错了。龙哈哈大笑，然后轻轻拍了你一下——你飞出了十里地。'}
+    ] },
+  { id:'f_20', name:'完美日', type:'funny', stage:'young1',
+    condition:{}, text:'今天不知道怎么回事，一切都异常顺利。吃饭有人请客，走路捡到钱，连天气都特别好。',
+    choices:[ {text:'享受这美好的一天', effects:{灵力:3, 体能:3, 心智:3, 名望:3, 厄运值:-5}, result:'你度过了人生中最完美的一天。也许明天会下雨，但今天是完美的。'} ] },
+
+  // ========== 补充多选项分支事件 ==========
+
+  // 幼童期 - 命运分叉
+  { id:'b_toddler_1', name:'神秘的石头', type:'daily', stage:'toddler',
+    condition:{}, text:'你在河边捡到了一块会发光的石头。它散发着温暖的光芒，吸引着你。',
+    choices:[
+      {text:'握在手里感受', effects:{灵力:8, 厄运值:3}, result:'石头的光芒融入了你的身体，你感觉到了一股神秘的力量。但这股力量似乎也引起了某些存在的注意。'},
+      {text:'拿回家给父母看', effects:{名望:3}, result:'你的父母认出了这是一块玛那水晶原石，把它卖了个好价钱。家里生活改善了不少。'},
+      {text:'扔回河里', effects:{心智:5}, result:'不知为何，你觉得这块石头不应该被人拥有。你把它扔回了河里，心里感到一阵轻松。'}
+    ] },
+
+  { id:'b_toddler_2', name:'奇怪的访客', type:'story', stage:'toddler',
+    condition:{厄运值_min:15}, text:'一个披着紫色斗篷的神秘人来到了你的村庄。他停在你家门口，用一种奇怪的眼神看着你。"这个孩子...有意思。"',
+    choices:[
+      {text:'躲到母亲身后', effects:{心智:3}, result:'你的母亲把你护在身后。神秘人笑了笑，留下一枚硬币就离开了。那枚硬币上刻着你从未见过的纹章。'},
+      {text:'好奇地盯着他看', effects:{厄运值:5, 灵力:3}, tag:'witch_mark', result:'你与神秘人对视了。他的眼中闪过一丝紫色的光芒。"被标记了呢..."他喃喃自语后消失在空气中。你隐约感觉到有什么东西改变了。'},
+      {text:'大声呼救', effects:{名望:2}, result:'村民们闻声赶来，神秘人已经消失了。村长面色凝重地说："以后看到这种人，一定要远离。"'}
+    ] },
+
+  // 孩童期 - 师傅选择（决定后续走向）
+  { id:'b_child_1', name:'选择修行方向', type:'story', stage:'child',
+    condition:{}, text:'你已经到了该认真学习的年纪。村里的长者问你想走哪条路。',
+    choices:[
+      {text:'学习剑术', effects:{体能:12, 心智:3}, tag:'sword_path', result:'你开始跟随一位退役老兵学习剑术。虽然训练艰苦，但你的身体素质突飞猛进。'},
+      {text:'学习魔法基础', effects:{灵力:12, 心智:5}, tag:'magic_path', result:'你跟随一位流浪魔法使学习玛那操控。你发现自己对魔法有着不错的天赋。'},
+      {text:'学习药草医术', effects:{灵力:5, 心智:8, 名望:3}, tag:'heal_path', result:'你跟随药师学习辨认草药和治病救人。你的心智和知识都在快速增长。'},
+      {text:'什么都不想学', effects:{}, tag:'lazy_path', result:'你只想每天玩。虽然什么都没学到，但你过得很快乐。也许这也是一种活法。'}
+    ] },
+
+  { id:'b_child_2', name:'森林深处的声音', type:'story', stage:'child',
+    condition:{灵力_min:20}, text:'你在森林里听到了一个微弱的声音在呼唤你的名字。声音来自森林深处，那里是大人们禁止进入的区域。',
+    choices:[
+      {text:'循着声音走去', effects:{灵力:10, 厄运值:8}, tag:'forest_voice', result:'你在森林深处发现了一棵巨大的古树。树上刻着古老的符文，你伸手触碰的瞬间，一股强大的玛那涌入你的体内。但你也被某种存在注意到了。'},
+      {text:'害怕地跑回家', effects:{心智:5}, result:'你跑回了家，但那个声音在你脑海中回响了好几天才消失。'},
+      {text:'告诉大人', effects:{名望:5, 心智:3}, result:'你告诉了村里的长者。长者面色严肃地在森林入口加了更多的警示牌。你因为诚实得到了表扬。'}
+    ] },
+
+  // 少年期 - 多线剧情
+  { id:'b_teen_1', name:'十字路口', type:'story', stage:'youth',
+    condition:{}, text:'你站在一个十字路口。左边通向王都，右边通向边境，前方是一片未知的荒野。你的冒险正式开始了。',
+    choices:[
+      {text:'前往王都', effects:{名望:8, 心智:3}, tag:'path_capital', result:'你踏上了前往王都的路。那里有更多的机遇，也有更多的危险。'},
+      {text:'前往边境', effects:{体能:8, 心智:5}, tag:'path_border', result:'你选择了边境。那里虽然荒凉，但自由自在，适合磨练自己。'},
+      {text:'进入荒野', effects:{体能:5, 灵力:5, 厄运值:5}, tag:'path_wild', result:'你走进了未知的荒野。每一步都充满危险，但你也发现了许多不为人知的秘密。'},
+      {text:'留在村里', effects:{名望:3, 心智:3}, result:'你觉得外面太危险了，决定继续留在村里。但总有一天，你会离开的。'}
+    ] },
+
+  { id:'b_teen_2', name:'酒馆纠纷', type:'story', stage:'youth',
+    condition:{}, text:'你在一家酒馆里吃饭，旁边的桌子上两群人吵了起来。一方是王国士兵，另一方是亚人族佣兵。眼看就要打起来了。',
+    choices:[
+      {text:'帮士兵说话', effects:{名望:8, 体能:3}, tag:'side_soldiers', result:'你站到了士兵一方。冲突平息后，士兵队长对你印象深刻，邀请你加入巡逻队。'},
+      {text:'帮亚人族说话', effects:{名望:5, 心智:5}, tag:'side_beastmen', result:'你为亚人族辩护。佣兵首领对你竖起大拇指："难得有公正的人类。"'},
+      {text:'居中调解', effects:{名望:10, 心智:8}, tag:'peacemaker', result:'你巧妙地化解了双方的矛盾。酒馆老板免了你的饭钱，两方人都对你刮目相看。'},
+      {text:'看热闹', effects:{}, result:'你默默吃完了饭，看着他们打了一架后各自散去。世道就是这样。'}
+    ] },
+
+  { id:'b_teen_3', name:'深夜来客', type:'story', stage:'youth',
+    condition:{厄运值_min:25}, text:'深夜，有人敲响了你的窗户。你打开窗，看到一个浑身是伤的年轻人。"求你...帮帮我...他们在追我..."',
+    choices:[
+      {text:'让他进来藏起来', effects:{名望:5, 心智:5, 厄运值:5}, tag:'helped_fugitive', result:'你把他藏在了地窖里。追兵来搜查时你成功骗过了他们。年轻人感激地说："我欠你一条命。"他留下了一块奇怪的徽章就走了。'},
+      {text:'拒绝，关上窗户', effects:{心智:3}, result:'你关上了窗户。第二天你听说有人在街头被魔女教的人带走了。你不知道那是不是昨晚的人。'},
+      {text:'通知卫兵', effects:{名望:8}, result:'你叫来了卫兵。年轻人被带走了，你得到了一笔赏金。但你后来听说那个人是被冤枉的...'}
+    ] },
+
+  // 青年前期 - 重大抉择
+  { id:'b_young1_1', name:'命运的邀请', type:'story', stage:'young1',
+    condition:{名望_min:35}, text:'你同时收到了三封邀请函：王都骑士团的入团邀请、边境魔法学院的入学通知、以及一封没有署名的紫色信件。',
+    choices:[
+      {text:'加入骑士团', effects:{体能:15, 名望:10}, tag:'join_knights', result:'你穿上了骑士团的制服。严格的训练开始了，但你知道这是成为强者的必经之路。'},
+      {text:'进入魔法学院', effects:{灵力:15, 心智:5}, tag:'join_academy', result:'你踏入了魔法学院的大门。这里的知识浩如烟海，你如饥似渴地学习着。'},
+      {text:'打开紫色信件', effects:{灵力:10, 心智:10, 厄运值:15}, tag:'open_purple_letter', result:'信中写着："如果你渴望真相，来梅札斯领的宅邸。"你的手指颤抖着——这封信散发着魔女的气息。'},
+      {text:'三封都不理', effects:{}, result:'你觉得这些都不是你想要的。继续过自己的日子。'}
+    ] },
+
+  { id:'b_young1_2', name:'魔女教来袭', type:'story', stage:'young1',
+    condition:{厄运值_min:35}, text:'魔女教的教徒袭击了你所在的城镇！到处是火光和惨叫声。你必须做出选择。',
+    choices:[
+      {text:'组织抵抗', effects:{体能:10, 名望:15, 心智:10}, tag:'fought_cult', result:'你挺身而出，组织幸存者进行抵抗。虽然伤亡惨重，但你成功守住了城镇的核心区域。你的名字被刻在了纪念碑上。'},
+      {text:'带领平民撤离', effects:{名望:10, 心智:10}, tag:'evacuated_civilians', result:'你带领妇女和儿童从密道撤离。虽然城镇被毁了，但你保住了大部分人的性命。'},
+      {text:'独自逃走', effects:{心智:-10}, result:'你在混乱中逃出了城镇。虽然活了下来，但幸存者的指责声让你夜不能寐。'},
+      {text:'潜入敌营', effects:{心智:15, 厄运值:10}, tag:'infiltrated_cult', result:'你趁乱潜入了魔女教的临时营地，偷听到了他们的计划。这份情报后来拯救了更多的人。'}
+    ] },
+
+  { id:'b_young1_3', name:'爱蜜莉雅的困境', type:'story', stage:'young1',
+    condition:{tag:'emilia', 名望_min:40}, text:'你得知爱蜜莉雅陷入了困境——其他王选候选人联合排挤她，罗兹瓦尔又不知在谋划什么。你决定怎么做？',
+    choices:[
+      {text:'公开为她辩护', effects:{名望:15, 厄运值:10}, tag:'defended_emilia', result:'你在王选会议上公开为爱蜜莉雅辩护。虽然遭到了其他阵营的敌视，但爱蜜莉雅感动得眼眶泛红："谢谢你...真的谢谢你。"'},
+      {text:'暗中收集情报', effects:{心智:10, 名望:5}, tag:'spy_for_emilia', result:'你暗中为爱蜜莉雅阵营收集其他候选人的情报。你发现了很多不为人知的阴谋。'},
+      {text:'去找罗兹瓦尔谈判', effects:{名望:5, 厄运值:10}, tag:'confronted_roswaal', result:'你去找罗兹瓦尔摊牌。"哦呀哦呀，真是有趣的人呢。"罗兹瓦尔笑着说，但他的眼中没有任何笑意。'},
+      {text:'爱莫能助', effects:{}, result:'你想帮忙，但觉得自己力量不够。也许等你更强的时候再说吧。'}
+    ] },
+
+  // 青年后期 - 战争与抉择
+  { id:'b_young2_1', name:'决战前夕', type:'story', stage:'young2',
+    condition:{体能_min:45}, text:'大战在即。你作为核心战力之一，需要在战前会议上决定主攻方向。',
+    choices:[
+      {text:'正面突击', effects:{体能:15, 名望:10}, tag:'frontal_attack', result:'你率领突击队正面冲锋。虽然伤亡不小，但你成功突破了敌人的防线。'},
+      {text:'侧翼包抄', effects:{心智:10, 名望:10}, tag:'flank_attack', result:'你的包抄策略大获成功。敌人被打了个措手不及。'},
+      {text:'坚守阵地', effects:{体能:5, 心智:10, 名望:5}, tag:'defend_position', result:'你选择了最稳妥的策略。虽然没有辉煌的战果，但你最大限度地保全了兵力。'},
+      {text:'独自执行秘密任务', effects:{体能:10, 心智:15, 厄运值:10}, tag:'solo_mission', result:'你独自潜入敌后，完成了不可能的任务。虽然差点回不来，但你的行动扭转了战局。'}
+    ] },
+
+  { id:'b_young2_2', name:'圣域试炼', type:'story', stage:'young2',
+    condition:{灵力_min:50, 心智_min:40}, text:'你终于进入了圣域的核心区域。面前是试炼之门，门上刻着："你愿意面对自己最深的恐惧吗？"',
+    choices:[
+      {text:'毫不犹豫地进入', effects:{灵力:15, 心智:15, 厄运值:10}, tag:'sanctuary_trial', result:'试炼中，你面对了自己最深的恐惧——无尽的轮回与孤独。你战胜了心魔，获得了圣域的认可。'},
+      {text:'做好准备再进入', effects:{灵力:10, 心智:10}, tag:'sanctuary_trial', result:'你花了三天时间准备。虽然试炼依然艰难，但充分的准备让你顺利通过。'},
+      {text:'放弃试炼', effects:{}, result:'你觉得自己还没准备好。也许以后再来。'},
+      {text:'试图强行破开', effects:{灵力:-10, 体能:-10, 厄运值:15}, result:'你试图用蛮力破开试炼之门。结果被反噬的力量弹飞了出去，受了重伤。'}
+    ] },
+
+  // 中年期 - 传承与抉择
+  { id:'b_mid_1', name:'收徒', type:'story', stage:'middle',
+    condition:{}, text:'一个天赋异禀的年轻人找到你，请求你收他为徒。但你发现他的身上有魔女教的标记。',
+    choices:[
+      {text:'收他为徒', effects:{名望:10, 心智:10, 厄运值:10}, tag:'took_disciple', result:'你决定给他一个机会。在你的教导下，他逐渐摆脱了魔女教的影响，成为了一个出色的冒险者。'},
+      {text:'拒绝收徒', effects:{心智:5}, result:'你拒绝了他。后来你听说他加入了魔女教，成为了一名大罪司教的手下。你时常后悔当初的决定。'},
+      {text:'交给教会处理', effects:{名望:5}, result:'你把他交给了教会。教会净化了他身上的魔女教印记，但他的天赋也因此消失了。'}
+    ] },
+
+  { id:'b_mid_2', name:'权力的诱惑', type:'story', stage:'middle',
+    condition:{名望_min:50}, text:'一位权贵找上你，提出一个诱人的交易——他可以帮助你获得更高的地位和权力，但代价是你要帮他做一些不太光彩的事。',
+    choices:[
+      {text:'接受交易', effects:{名望:15, 厄运值:15, 心智:-5}, tag:'corrupt_deal', result:'你获得了梦寐以求的权力。但每当夜深人静，你都会想起那些因为你而受苦的人。'},
+      {text:'拒绝交易', effects:{心智:10, 名望:5}, tag:'refused_corruption', result:'你拒绝了诱惑。虽然失去了晋升的机会，但你的心灵是自由的。'},
+      {text:'假装答应，暗中收集证据', effects:{心智:15, 名望:10, 厄运值:10}, tag:'exposed_corruption', result:'你成功收集了权贵的罪证，将他绳之以法。你成为了正义的象征。'}
+    ] },
+
+  // 晚年期 - 人生终章
+  { id:'b_old_1', name:'最后的抉择', type:'story', stage:'elder',
+    condition:{}, text:'你的身体已经大不如前。在生命的最后阶段，你面前有三个选择。',
+    choices:[
+      {text:'回到故乡安度晚年', effects:{心智:10}, tag:'return_home', result:'你回到了出生的小村庄。那里的人还记得你。你在熟悉的地方度过了最后的时光。'},
+      {text:'去寻找传说中的魔女', effects:{灵力:10, 厄运值:15}, tag:'seek_witch', result:'你拖着衰老的身体，去寻找传说中嫉妒魔女的居所。也许在生命的尽头，你终于有勇气面对她了。'},
+      {text:'写下自己的故事', effects:{名望:15, 心智:10}, tag:'wrote_story', result:'你写下了自己一生的故事。这本书后来成为了露格尼卡王国的经典著作。'}
+    ] },
+
+  { id:'b_old_2', name:'传承', type:'story', stage:'elder',
+    condition:{}, text:'你的弟子们围绕在你的床前。他们问你，这一生有什么遗憾吗？',
+    choices:[
+      {text:'没有遗憾', effects:{心智:10}, result:'你微笑着说："没有遗憾。"然后安详地闭上了眼睛。弟子们泣不成声。'},
+      {text:'还有很多想做的事', effects:{}, result:'你叹了口气："还有太多想做的事。"弟子们记下了你的每一个愿望，发誓要替你完成。'},
+      {text:'最大的遗憾是没能改变世界', effects:{名望:10}, result:'你说："最大的遗憾，是这个世界还是老样子。"弟子们沉默了。后来，他们中的一个真的改变了这个世界。'}
+    ] },
+];
+
+// ============================================================
+//  数据层：结局系统（80+结局）
+// ============================================================
+
+/**
+ * 结局品级：common=普通, good=良好, rare=稀有, epic=史诗, legend=传说, tragic=悲剧, funny=搞笑, hidden=隐藏
+ */
+const ENDINGS = [
+  // ===== 平民归宿结局(10个) =====
+  { id:'e_common_1', name:'安稳村民', grade:'common', category:'平民归宿',
+    desc:'你在小村庄里度过了平凡的一生，娶妻生子，安享晚年。', comment:'平淡是真。',
+    condition: s => s.totalAge >= 50 && s.体能 >= 20 && s.体能 < 50 && s.名望 < 40 && s.厄运值 < 30 },
+  { id:'e_common_2', name:'王城市民', grade:'common', category:'平民归宿',
+    desc:'你在王都开了一家小店，生意不错，过着衣食无忧的生活。', comment:'市井烟火，最是动人。',
+    condition: s => s.totalAge >= 40 && s.名望 >= 30 && s.名望 < 55 && s.体能 < 45 },
+  { id:'e_common_3', name:'富足商人', grade:'common', category:'平民归宿',
+    desc:'你成为了一名成功的商人，富甲一方。', comment:'金钱不是万能的，但没有钱是万万不能的。',
+    condition: s => s.totalAge >= 35 && s.名望 >= 45 && s.名望 < 70 && s.hasTag('商业') },
+  { id:'e_common_4', name:'流浪旅人', grade:'common', category:'平民归宿',
+    desc:'你走遍了露格尼卡王国的山山水水，见识了无数风景。', comment:'世界那么大，我想去看看。',
+    condition: s => s.totalAge >= 40 && s.hasTag('旅行') && s.名望 < 40 },
+  { id:'e_common_5', name:'普通佣兵', grade:'common', category:'平民归宿',
+    desc:'你当了一辈子佣兵，见过血雨腥风，最终平安退役。', comment:'刀口舔血的日子，终于结束了。',
+    condition: s => s.totalAge >= 35 && s.体能 >= 35 && s.体能 < 60 && s.hasTag('战斗') },
+  { id:'e_common_6', name:'隐居药师', grade:'common', category:'平民归宿',
+    desc:'你隐居在深山里，采药治病，救了很多人。', comment:'医者仁心。',
+    condition: s => s.totalAge >= 45 && s.hasTag('医药') && s.名望 < 40 },
+  { id:'e_common_7', name:'驿站老板', grade:'common', category:'平民归宿',
+    desc:'你经营着一家驿站，迎来送往，听了无数故事。', comment:'人生如驿站，你是过客也是主人。',
+    condition: s => s.totalAge >= 40 && s.名望 >= 25 && s.名望 < 45 },
+  { id:'e_common_8', name:'村落守护者', grade:'common', category:'平民归宿',
+    desc:'你成为了村落的守护者，保护村民不受魔兽侵害。', comment:'平凡的英雄。',
+    condition: s => s.totalAge >= 40 && s.体能 >= 40 && s.名望 >= 30 && s.名望 < 55 },
+  { id:'e_common_9', name:'普通匠人', grade:'common', category:'平民归宿',
+    desc:'你成为了一名出色的匠人，你的作品远近闻名。', comment:'匠心独运。',
+    condition: s => s.totalAge >= 40 && s.hasTag('制作') },
+  { id:'e_common_10', name:'退休卫兵', grade:'common', category:'平民归宿',
+    desc:'你当了一辈子卫兵，守护了王城的和平。', comment:'默默无闻的守护者。',
+    condition: s => s.totalAge >= 50 && s.体能 >= 30 && s.体能 < 55 && s.hasTag('治安') },
+
+  // ===== 骑士&武斗结局(8个，原12去重后) =====
+  { id:'e_knight_1', name:'近卫骑士', grade:'good', category:'骑士武斗',
+    desc:'你成为了王国近卫骑士，守护着王室的安全。', comment:'荣耀与责任并存。',
+    condition: s => s.体能 >= 60 && s.名望 >= 55 && s.hasTag('骑士') },
+  { id:'e_knight_2', name:'讨伐英雄', grade:'rare', category:'骑士武斗',
+    desc:'你在讨伐白鲸和魔女教的战斗中立下了赫赫战功。', comment:'英雄之名，实至名归。',
+    condition: s => s.hasTag('white_whale') && s.体能 >= 50 && s.名望 >= 50 },
+  { id:'e_knight_3', name:'剑圣门徒', grade:'epic', category:'骑士武斗',
+    desc:'你成为了剑圣的弟子，继承了剑圣的意志。', comment:'剑之所指，心之所向。',
+    condition: s => s.体能 >= 75 && s.名望 >= 60 },
+  { id:'e_knight_4', name:'骑士队长', grade:'good', category:'骑士武斗',
+    desc:'你成为了骑士团队长，带领部下屡立战功。', comment:'优秀的领导者。',
+    condition: s => s.体能 >= 55 && s.名望 >= 50 && s.心智 >= 40 },
+  { id:'e_knight_5', name:'边境守将', grade:'good', category:'骑士武斗',
+    desc:'你成为了边境守将，守护着王国的边疆。', comment:'一夫当关，万夫莫开。',
+    condition: s => s.体能 >= 50 && s.名望 >= 45 && s.totalAge >= 30 },
+  { id:'e_knight_6', name:'战功满身却短命', grade:'rare', category:'骑士武斗',
+    desc:'你战功赫赫，却在一次战斗中英勇牺牲。', comment:'生当作人杰，死亦为鬼雄。',
+    condition: s => s.体能 >= 60 && s.名望 >= 55 && s.totalAge < 35 && s.isDead },
+  { id:'e_knight_7', name:'忠诚殉职骑士', grade:'rare', category:'骑士武斗',
+    desc:'你为了保护主人，献出了自己的生命。', comment:'忠诚高于一切。',
+    condition: s => s.体能 >= 50 && s.hasTag('mansion') && s.isDead },
+  { id:'e_knight_8', name:'杂牌佣兵王者', grade:'good', category:'骑士武斗',
+    desc:'你成为了大陆上最强大的佣兵，无人敢惹。', comment:'乱世枭雄。',
+    condition: s => s.体能 >= 65 && s.名望 >= 40 && s.hasTag('战斗') },
+
+  // ===== 魔法&异能结局(8个) =====
+  { id:'e_magic_1', name:'大魔法师', grade:'epic', category:'魔法异能',
+    desc:'你成为了大陆上最强大的魔法师之一。', comment:'魔法的力量，无穷无尽。',
+    condition: s => s.灵力 >= 80 },
+  { id:'e_magic_2', name:'结界师', grade:'rare', category:'魔法异能',
+    desc:'你成为了著名的结界师，你的结界无人能破。', comment:'守护的力量。',
+    condition: s => s.灵力 >= 60 && s.hasTag('结界') },
+  { id:'e_magic_3', name:'治愈祭司', grade:'rare', category:'魔法异能',
+    desc:'你成为了教会的大祭司，治愈了无数病人。', comment:'慈悲为怀。',
+    condition: s => s.灵力 >= 50 && s.心智 >= 50 && s.hasTag('教会') },
+  { id:'e_magic_4', name:'精灵挚友', grade:'rare', category:'魔法异能',
+    desc:'你与精灵成为了挚友，共同守护着森林。', comment:'跨越种族的友谊。',
+    condition: s => s.灵力 >= 55 && s.hasTag('精灵') },
+  { id:'e_magic_5', name:'玛那研究者', grade:'good', category:'魔法异能',
+    desc:'你成为了著名的玛那研究者，推动了魔法的发展。', comment:'知识就是力量。',
+    condition: s => s.灵力 >= 55 && s.心智 >= 45 && !s.hasTag('战斗') },
+  { id:'e_magic_6', name:'暴走法师', grade:'tragic', category:'魔法异能',
+    desc:'你因魔法失控而暴走，最终被封印。', comment:'力量是把双刃剑。',
+    condition: s => s.灵力 >= 60 && s.心智 < 35 && s.厄运值 >= 40 },
+  { id:'e_magic_7', name:'半精灵隐者', grade:'good', category:'魔法异能',
+    desc:'你隐居在森林里，与世隔绝。', comment:'远离尘嚣，自得其乐。',
+    condition: s => s.hasTag('精灵') && s.名望 < 30 },
+  { id:'e_magic_8', name:'圣域守护者', grade:'rare', category:'魔法异能',
+    desc:'你成为了圣域的守护者，保护着圣域的秘密。', comment:'神圣的使命。',
+    condition: s => s.hasTag('sanctuary') && s.灵力 >= 55 && s.心智 >= 50 },
+
+  // ===== 正统剧情结局(7个) =====
+  { id:'e_story_1', name:'爱蜜莉雅阵营功臣', grade:'epic', category:'正统剧情',
+    desc:'你成为了爱蜜莉雅阵营的核心成员，帮助她赢得了王选。', comment:'你改变了历史。',
+    condition: s => s.hasTag('emilia') && s.hasTag('emilia_support') && s.名望 >= 60 },
+  { id:'e_story_2', name:'库珥修得力部下', grade:'rare', category:'正统剧情',
+    desc:'你成为了库珥修的得力部下，帮助她统一了王国。', comment:'良臣择主而事。',
+    condition: s => s.hasTag('crusch_support') && s.hasTag('crusch_mission') && s.名望 >= 55 },
+  { id:'e_story_3', name:'商会核心谋士', grade:'rare', category:'正统剧情',
+    desc:'你成为了安娜塔西亚商会的核心谋士，富可敌国。', comment:'运筹帷幄，决胜千里。',
+    condition: s => s.名望 >= 55 && s.心智 >= 50 && s.hasTag('商业') },
+  { id:'e_story_4', name:'王选辅佐', grade:'epic', category:'正统剧情',
+    desc:'你辅佐一位王选者登上了王位，成为了王国的重臣。', comment:'一人之下，万人之上。',
+    condition: s => s.名望 >= 70 && s.心智 >= 55 },
+  { id:'e_story_5', name:'王国忠臣', grade:'rare', category:'正统剧情',
+    desc:'你一生忠于王国，为王国鞠躬尽瘁。', comment:'鞠躬尽瘁，死而后已。',
+    condition: s => s.名望 >= 60 && s.totalAge >= 50 },
+  { id:'e_story_6', name:'圣域救赎者', grade:'epic', category:'正统剧情',
+    desc:'你成功通过了圣域试炼，救赎了圣域的居民。', comment:'救赎他人，亦是救赎自己。',
+    condition: s => s.hasTag('sanctuary') && s.灵力 >= 60 && s.心智 >= 55 },
+  { id:'e_story_7', name:'白鲸讨伐功臣', grade:'rare', category:'正统剧情',
+    desc:'你在白鲸讨伐战中发挥了关键作用。', comment:'为民除害。',
+    condition: s => s.hasTag('white_whale') && s.体能 >= 55 },
+
+  // ===== 纯悲剧阴间结局(7个) =====
+  { id:'e_tragic_1', name:'轮回囚徒', grade:'legend', category:'悲剧',
+    desc:'你被困在了无尽的轮回中，永远无法解脱。', comment:'最残酷的惩罚。',
+    condition: s => s.returnCount >= 5 && s.厄运值 >= 70 },
+  { id:'e_tragic_2', name:'永远死于宅邸的亡魂', grade:'legend', category:'悲剧',
+    desc:'你永远死在了罗兹瓦尔宅邸的轮回中。', comment:'重复的死亡，无尽的绝望。',
+    condition: s => s.hasTag('mansion') && s.returnCount >= 3 && s.isDead },
+  { id:'e_tragic_3', name:'白鲸残魂', grade:'rare', category:'悲剧',
+    desc:'你被白鲸吞噬，成为了白鲸的一部分。', comment:'连死亡都不是终点。',
+    condition: s => s.deathReason && s.deathReason.includes('白鲸') },
+  { id:'e_tragic_4', name:'瘴气傀儡', grade:'rare', category:'悲剧',
+    desc:'你被魔女瘴气侵蚀，变成了没有思想的傀儡。', comment:'行尸走肉。',
+    condition: s => s.deathReason && s.deathReason.includes('瘴气') },
+  { id:'e_tragic_5', name:'魔女教牺牲品', grade:'rare', category:'悲剧',
+    desc:'你被魔女教当做祭品献给了魔女。', comment:'无辜的牺牲品。',
+    condition: s => s.deathReason && s.deathReason.includes('魔女教') },
+  { id:'e_tragic_6', name:'无名尸骸', grade:'common', category:'悲剧',
+    desc:'你死在了无人知晓的角落，连名字都没有留下。', comment:'被世界遗忘。',
+    condition: s => s.isDead && s.名望 < 20 },
+  { id:'e_tragic_7', name:'被遗忘的轮回者', grade:'legend', category:'悲剧',
+    desc:'你经历了无数次轮回，最终被所有人遗忘。', comment:'孤独的轮回者。',
+    condition: s => s.returnCount >= 8 },
+
+  // ===== 戏剧性搞笑结局(7个) =====
+  { id:'e_funny_1', name:'摆烂苟活一辈子', grade:'funny', category:'搞笑',
+    desc:'你什么都没做，就摆烂活到了终老。', comment:'摆烂才是人生真谛。',
+    condition: s => s.totalAge >= 55 && s.体能 < 30 && s.灵力 < 20 && s.名望 < 25 },
+  { id:'e_funny_2', name:'全程吃瓜活到终老', grade:'funny', category:'搞笑',
+    desc:'你全程围观了所有主线事件，毫发无损。', comment:'吃瓜群众的胜利。',
+    condition: s => s.totalAge >= 50 && s.isDead === false && s.厄运值 < 25 && s.eventCount >= 15 },
+  { id:'e_funny_3', name:'嘴硬没死成就传奇传说', grade:'funny', category:'搞笑',
+    desc:'你靠嘴硬躲过了无数次死亡，成为了传奇。', comment:'嘴硬王者。',
+    condition: s => s.totalAge >= 40 && s.厄运值 >= 50 && s.isDead === false && s.心智 >= 50 },
+  { id:'e_funny_4', name:'太普通导致命运无法锁定', grade:'funny', category:'搞笑',
+    desc:'你太普通了，连命运都懒得管你。', comment:'无敌是多么寂寞。',
+    condition: s => s.totalAge >= 45 && s.灵力 < 25 && s.体能 < 25 && s.心智 < 25 && s.名望 < 25 && s.厄运值 < 15 },
+  { id:'e_funny_5', name:'误打误撞拯救世界但无人知晓', grade:'funny', category:'搞笑',
+    desc:'你不小心拯救了世界，但没人知道。', comment:'无名英雄。',
+    condition: s => s.totalAge >= 35 && s.厄运值 >= 40 && s.名望 < 30 },
+  { id:'e_funny_6', name:'靠极高厄运反向逆天改命', grade:'legend', category:'搞笑',
+    desc:'你厄运值满格，反而触发了命运反转。', comment:'物极必反。',
+    condition: s => s.厄运值 >= 90 && s.isDead === false },
+  { id:'e_funny_7', name:'整天摸鱼躲过所有主线灾难', grade:'funny', category:'搞笑',
+    desc:'你整天摸鱼，完美避开了所有危险。', comment:'摸鱼保平安。',
+    condition: s => s.totalAge >= 45 && s.isDead === false && s.eventCount < 10 },
+
+  // ===== 隐藏终极轮回结局(5个) =====
+  { id:'e_hidden_1', name:'打破千万次轮回的归乡人', grade:'legend', category:'隐藏终极',
+    desc:'你经历了千万次轮回，终于打破了命运的枷锁。', comment:'欢迎回家。',
+    condition: s => s.returnCount >= 10 },
+  { id:'e_hidden_2', name:'与魔女和解的特殊结局', grade:'legend', category:'隐藏终极',
+    desc:'你与嫉妒魔女达成了和解，共同守护这个世界。', comment:'爱能战胜一切。',
+    condition: s => s.厄运值 >= 80 && s.心智 >= 80 && s.hasTag('emilia') },
+  { id:'e_hidden_3', name:'世界之外的旁观者结局', grade:'legend', category:'隐藏终极',
+    desc:'你成为了世界之外的旁观者，看着这个世界的兴衰。', comment:'跳出轮回，俯瞰众生。',
+    condition: s => s.returnCount >= 7 && s.心智 >= 70 && s.totalAge < 30 },
+  { id:'e_hidden_4', name:'无命运之人', grade:'legend', category:'隐藏终极',
+    desc:'你脱离了所有剧情，成为了真正自由的人。', comment:'我的人生，我做主。',
+    condition: s => s.厄运值 < 10 && s.totalAge >= 60 && s.returnCount >= 3 },
+  { id:'e_hidden_5', name:'真正从零开始的新世界结局', grade:'legend', category:'隐藏终极',
+    desc:'你创造了一个没有悲剧的新世界。', comment:'从零开始，一切皆有可能。',
+    condition: s => s.returnCount >= 15 && s.灵力 >= 80 && s.心智 >= 80 && s.名望 >= 80 },
+
+  // ===== 补充结局：根据整体属性自动匹配的兜底结局 =====
+  { id:'e_default_high', name:'传奇冒险者', grade:'rare', category:'骑士武斗',
+    desc:'你成为了传奇冒险者，你的名字响彻大陆。', comment:'传奇永不落幕。',
+    condition: s => s.体能 >= 60 && s.名望 >= 50 && s.totalAge >= 30 },
+  { id:'e_default_mid', name:'平凡而满足的一生', grade:'common', category:'平民归宿',
+    desc:'你度过了平凡但满足的一生。虽然没有惊天动地，但你觉得这样就很好。', comment:'知足常乐。',
+    condition: s => s.totalAge >= 30 },
+  { id:'e_default_death', name:'英年早逝', grade:'common', category:'悲剧',
+    desc:'你的人生在最灿烂的时候戛然而止。', comment:'天妒英才。',
+    condition: s => s.isDead && s.totalAge < 20 },
+];
+
+// ============================================================
+//  解释文本系统
+// ============================================================
+
+/** 五维属性的详细解释文本 */
+const ATTR_TOOLTIPS = {
+  灵力: '🔮 灵力\n\n玛那储量与魔法天赋。\n\n影响：魔法学习成功率、精灵契约概率、法术威力\n\n阈值：\n• <20 无法使用魔法\n• 20-50 基础魔法\n• 50-80 高阶魔法\n• >80 大魔法使潜质',
+  体能: '⚔️ 体能\n\n肉身强度与生存能力。\n\n影响：近战伤害、抗伤能力、魔兽遭遇存活率\n\n阈值：\n• <20 体弱多病易夭折\n• 20-50 普通人水平\n• 50-80 正规士兵\n• >80 剑圣潜质',
+  心智: '🧠 心智\n\n精神韧性与判断力。\n\n影响：魔女瘴气抗性、轮回精神损耗、事件选择成功率\n\n阈值：\n• <20 易被精神污染\n• 20-50 普通人水平\n• 50-80 可抵抗低级魔女凝视\n• >80 可承受多次轮回',
+  名望: '👑 名望\n\n社会地位与他人好感。\n\n影响：NPC互动结果、王选参与资格、贵族认可度\n\n阈值：\n• <20 被人轻视\n• 20-50 普通市民\n• 50-80 有一定声望\n• >80 可影响王国决策',
+  厄运值: '💀 厄运值（核心属性）\n\n被命运与魔女关注的程度。\n\n影响：死亡事件概率、魔女凝视概率、魔女教追杀概率\n\n阈值：\n• <20 平安顺遂\n• 20-50 偶有小灾\n• 50-80 危机四伏\n• >80 九死一生\n\n⚠️ 注意：极高厄运值有极低概率触发命运反转',
+};
+
+// ============================================================
+//  游戏状态管理
+// ============================================================
+
+/** 全局游戏状态 */
+const GameState = {
+  // 当前游戏数据（每局）
+  current: null,
+
+  /** 初始化新游戏 */
+  init() {
+    this.current = {
+      talent: null,          // 当前天赋
+      attrs: {               // 五维属性
+        灵力: 0, 体能: 0, 心智: 0, 名望: 0, 厄运值: 0
+      },
+      age: 0,                // 当前年龄
+      stage: null,           // 当前阶段
+      round: 0,              // 回合数
+      tags: [],              // 标签（天赋标签+事件标签）
+      eventCount: 0,         // 事件计数
+      isDead: false,         // 是否死亡
+      deathReason: '',       // 死因
+      returnCount: 0,        // 本轮死亡回归使用次数
+      isNaturalDeath: false, // 是否自然死亡
+      totalAge: 0,           // 终结时的年龄
+      achievement: [],       // 成就
+    };
+  },
+
+  /** 添加标签 */
+  addTag(tag) {
+    if (tag && !this.current.tags.includes(tag)) {
+      this.current.tags.push(tag);
+    }
+  },
+
+  /** 检查标签 */
+  hasTag(tag) {
+    return this.current.tags.includes(tag);
+  },
+
+  /** 修改属性（始终通过GameState调用，避免this指向问题） */
+  modifyAttr(name, value) {
+    if (this.current && this.current.attrs && this.current.attrs[name] !== undefined) {
+      this.current.attrs[name] = Math.max(0, Math.min(99, this.current.attrs[name] + value));
+    }
+  },
+};
+
+// ============================================================
+//  存档管理器
+// ============================================================
+
+const SaveManager = {
+  KEY: 're0_game_save',
+
+  /** 读取存档 */
+  load() {
+    try {
+      const data = localStorage.getItem(this.KEY);
+      return data ? JSON.parse(data) : this.getDefault();
+    } catch {
+      return this.getDefault();
+    }
+  },
+
+  /** 保存存档 */
+  save(data) {
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify(data));
+    } catch(e) {
+      console.warn('存档保存失败:', e);
+    }
+  },
+
+  /** 默认存档 */
+  getDefault() {
+    return {
+      playCount: 0,
+      deathCount: 0,
+      returnTotalCount: 0,
+      unlockedEndings: [],
+      achievements: [],
+    };
+  },
+
+  /** 清除所有数据 */
+  clear() {
+    localStorage.removeItem(this.KEY);
+  },
+};
+
+// ============================================================
+//  天赋抽取系统
+// ============================================================
+
+const TalentSystem = {
+  /** @type {object|null} 最终确认的天赋（数组，最多3个） */
+  currentTalent: null, // 兼容旧引用，确认后设为第一个
+  confirmedTalents: [],
+  /** @type {object[]} 本次抽取的天赋池 */
+  drawnTalents: [],
+  /** @type {number[]} 选中索引列表 */
+  selectedIndices: [],
+
+  /** 天赋冲突定义：id对互斥 */
+  CONFLICTS: [
+    ['witch_curse', 'doom_luck'],           // 两个诅咒不叠加
+    ['witch_curse', 'world_reject'],         // 诅咒与排斥不叠加
+    ['doom_luck', 'world_reject'],           // 厄运缠身与排斥不叠加
+    ['doom_luck', 'fate_deflect'],           // 厄运缠身 vs 命运偏折
+    ['mana_block', 'high_magic'],            // 玛那阻塞 vs 高阶魔法
+    ['mana_block', 'archmage'],              // 玛那阻塞 vs 大魔法使
+    ['mana_block', 'spirit_contract'],       // 玛那阻塞 vs 精灵契约
+    ['mana_block', 'magic_beginner'],        // 玛那阻塞 vs 低阶魔法学徒
+    ['mana_block', 'mana_sense'],            // 玛那阻塞 vs 玛那感知
+    ['mana_block', 'mana_regen'],            // 玛那阻塞 vs 高速回复
+    ['fragile_mind', 'mental_wall'],         // 精神脆弱 vs 超强壁垒
+    ['fragile_mind', 'strong_mind'],         // 精神脆弱 vs 精神强韧
+    ['fragile_mind', 'miasma_resist'],       // 精神脆弱 vs 抗瘴体质
+    ['world_reject', 'royal_blood'],         // 被排斥 vs 王族血脉
+    ['world_reject', 'merchant_heir'],       // 被排斥 vs 商会少主
+  ],
+
+  /** 检查两天赋是否冲突 */
+  isConflict(idA, idB) {
+    return this.CONFLICTS.some(([a, b]) =>
+      (a === idA && b === idB) || (a === idB && b === idA));
+  },
+
+  /** 检查新天赋是否与已选天赋冲突 */
+  hasConflictWithSelected(newId) {
+    return this.selectedIndices.some(i => this.isConflict(this.drawnTalents[i].id, newId));
+  },
+
+  /** 从池中加权随机抽取一个天赋 */
+  _pickOne(pool) {
+    const totalWeight = pool.reduce((sum, p) => sum + p.weight, 0);
+    let rand = Math.random() * totalWeight;
+    for (const p of pool) {
+      rand -= p.weight;
+      if (rand <= 0) return p.talent;
+    }
+    return pool[pool.length - 1].talent;
+  },
+
+  /** 抽取8张天赋卡牌 */
+  draw() {
+    const save = SaveManager.load();
+    const hasLoopObserver = save.playCount >= 10;
+
+    let pool = [];
+    for (const [grade, info] of Object.entries(TALENT_GRADE)) {
+      if (grade === 'legend') {
+        const legends = TALENTS.filter(t => t.grade === 'legend' && (t.id !== 'loop_observer' || hasLoopObserver));
+        for (const t of legends) pool.push({ talent: t, weight: info.weight / legends.length });
+      } else {
+        const talents = TALENTS.filter(t => t.grade === grade);
+        for (const t of talents) pool.push({ talent: t, weight: info.weight / talents.length });
+      }
+    }
+
+    // 抽取8张不重复的天赋卡牌
+    this.drawnTalents = [];
+    const usedIds = new Set();
+    let attempts = 0;
+    while (this.drawnTalents.length < 8 && attempts < 300) {
+      const t = this._pickOne(pool);
+      if (!usedIds.has(t.id)) {
+        usedIds.add(t.id);
+        this.drawnTalents.push(t);
+      }
+      attempts++;
+    }
+
+    this.selectedIndices = [];
+    this.confirmedTalents = [];
+    this.currentTalent = null;
+    this.showCards();
+  },
+
+  /** 展示8张天赋卡牌 */
+  showCards() {
+    document.getElementById('talentDrawArea').classList.add('hidden');
+    document.getElementById('talentResult').classList.remove('hidden');
+
+    const grid = document.getElementById('talentGrid');
+    grid.innerHTML = this.drawnTalents.map((t, i) => {
+      const g = TALENT_GRADE[t.grade];
+      const effectParts = [];
+      for (const [attr, val] of Object.entries(t.effects)) {
+        if (val !== 0) {
+          const sign = val > 0 ? '+' : '';
+          const color = val > 0 ? '#00E676' : '#FF1744';
+          effectParts.push(`<span style="color:${color};font-size:0.7rem">${attr}${sign}${val}</span>`);
+        }
+      }
+      return `
+        <div class="talent-select-card ${g.cssClass}" id="talentCard_${i}" onclick="TalentSystem.toggle(${i})" style="animation-delay:${i*0.06}s">
+          <div class="text-center mb-1.5">
+            <span class="grade-tag ${g.tagClass}" style="font-size:0.65rem">${g.name}</span>
+          </div>
+          <h4 class="text-sm font-bold text-center mb-1" style="color:${g.color}">${t.name}</h4>
+          <p class="text-gray-400 text-xs text-center mb-1.5" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:0.7rem">${t.desc}</p>
+          <div class="flex flex-wrap gap-1 justify-center">${effectParts.join('')}</div>
+          ${t.special ? `<div class="text-re-gold text-xs text-center mt-1" style="font-size:0.65rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✨ ${t.special}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    this.updateSelectionUI();
+  },
+
+  /** 点击切换选中/取消 */
+  toggle(index) {
+    const t = this.drawnTalents[index];
+    const idx = this.selectedIndices.indexOf(index);
+
+    if (idx >= 0) {
+      // 已选中 -> 取消
+      this.selectedIndices.splice(idx, 1);
+    } else {
+      // 未选中 -> 检查是否可选
+      if (this.selectedIndices.length >= 3) {
+        this.flashMessage('最多只能选择 3 个天赋', 'warn');
+        return;
+      }
+      if (this.hasConflictWithSelected(t.id)) {
+        const conflictNames = this.selectedIndices
+          .filter(i => this.isConflict(this.drawnTalents[i].id, t.id))
+          .map(i => this.drawnTalents[i].name);
+        this.flashMessage(`「${t.name}」与「${conflictNames.join('」「')}」冲突，无法同时选择`, 'error');
+        // 抖动效果
+        const card = document.getElementById('talentCard_' + index);
+        if (card) { card.style.animation = 'none'; card.offsetHeight; card.style.animation = 'shake 0.4s ease-in-out'; }
+        return;
+      }
+      this.selectedIndices.push(index);
+    }
+
+    this.updateSelectionUI();
+  },
+
+  /** 更新选中状态UI */
+  updateSelectionUI() {
+    // 更新卡片高亮
+    this.drawnTalents.forEach((t, i) => {
+      const card = document.getElementById('talentCard_' + i);
+      if (!card) return;
+      if (this.selectedIndices.includes(i)) {
+        card.classList.add('selected');
+      } else {
+        card.classList.remove('selected');
+        // 检查是否与已选冲突（灰色标记）
+        if (this.selectedIndices.length > 0 && this.hasConflictWithSelected(t.id)) {
+          card.style.opacity = '0.35';
+          card.style.pointerEvents = 'none';
+        } else {
+          card.style.opacity = '';
+          card.style.pointerEvents = '';
+        }
+      }
+    });
+
+    // 更新详情区
+    const detail = document.getElementById('talentDetail');
+    const btn = document.getElementById('btnConfirmTalent');
+
+    if (this.selectedIndices.length === 0) {
+      detail.classList.add('hidden');
+      btn.disabled = true;
+      btn.classList.add('opacity-50', 'cursor-not-allowed');
+      btn.textContent = `✅ 确认选择 (0/3)`;
+      return;
+    }
+
+    detail.classList.remove('hidden');
+    const selected = this.selectedIndices.map(i => this.drawnTalents[i]);
+
+    // 合计属性
+    const totalEffects = {};
+    selected.forEach(t => {
+      for (const [attr, val] of Object.entries(t.effects)) {
+        if (val !== 0) totalEffects[attr] = (totalEffects[attr] || 0) + val;
+      }
+    });
+
+    let html = `<div class="mb-2"><span class="text-re-gold font-bold">已选 ${selected.length}/3 个天赋</span></div>`;
+    selected.forEach(t => {
+      const g = TALENT_GRADE[t.grade];
+      html += `<div class="flex items-center gap-2 mb-1"><span class="grade-tag ${g.tagClass}" style="font-size:0.6rem">${g.name}</span><span class="font-bold text-sm" style="color:${g.color}">${t.name}</span></div>`;
+    });
+
+    html += '<div class="magic-divider"></div><div class="text-sm"><span class="text-gray-400">属性合计：</span> ';
+    const attrParts = [];
+    for (const [attr, val] of Object.entries(totalEffects)) {
+      if (val !== 0) {
+        const sign = val > 0 ? '+' : '';
+        const color = val > 0 ? 'text-re-green' : 'text-re-red';
+        attrParts.push(`<span class="${color}">${ATTR_DEFS[attr]?.icon||''} ${attr}${sign}${val}</span>`);
+      }
+    }
+    html += attrParts.join('  ') + '</div>';
+
+    // 特殊效果
+    const specials = selected.filter(t => t.special);
+    if (specials.length > 0) {
+      html += '<div class="magic-divider"></div>';
+      specials.forEach(t => {
+        html += `<div class="text-re-gold text-xs mb-0.5">✨ ${t.name}：${t.special}</div>`;
+      });
+    }
+
+    detail.innerHTML = html;
+
+    // 按钮状态
+    if (selected.length >= 1) {
+      btn.disabled = false;
+      btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      btn.textContent = `✅ 确认选择 (${selected.length}/3)`;
+    }
+  },
+
+  /** 消息提示 */
+  flashMessage(msg, type) {
+    let el = document.getElementById('talentFlashMsg');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'talentFlashMsg';
+      el.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;padding:10px 20px;border-radius:10px;font-size:0.9rem;transition:opacity 0.4s;pointer-events:none;';
+      document.body.appendChild(el);
+    }
+    const colors = { warn:'background:rgba(255,145,0,0.9);color:#fff', error:'background:rgba(255,23,68,0.9);color:#fff', ok:'background:rgba(0,230,118,0.9);color:#fff' };
+    el.style.cssText += (colors[type] || colors.warn);
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => { el.style.opacity = '0'; }, 2500);
+  },
+
+  /** 确认选中的天赋 */
+  confirm() {
+    if (this.selectedIndices.length < 1) return;
+    this.confirmedTalents = this.selectedIndices.map(i => this.drawnTalents[i]);
+    // 兼容旧代码：设第一个为主天赋
+    this.currentTalent = this.confirmedTalents[0];
+
+    // 应用所有选中天赋的效果
+    GameState.current.talent = this.confirmedTalents[0]; // 兼容
+    this.confirmedTalents.forEach(t => {
+      for (const [attr, val] of Object.entries(t.effects)) {
+        GameState.modifyAttr(attr, val);
+      }
+      if (t.tags) t.tags.forEach(tag => GameState.addTag(tag));
+    });
+
+    AttributeSystem.show();
+  },
+
+  /** 重新抽取 */
+  redraw() {
+    this.currentTalent = null;
+    this.confirmedTalents = [];
+    this.drawnTalents = [];
+    this.selectedIndices = [];
+    document.getElementById('talentDrawArea').classList.remove('hidden');
+    document.getElementById('talentResult').classList.add('hidden');
+  },
+};
+
+// ============================================================
+//  属性分配系统
+// ============================================================
+
+const AttributeSystem = {
+  /** 显示属性页 */
+  show() {
+    Game.showPage('attribute');
+
+    // 显示天赋信息（支持多天赋）
+    const talents = TalentSystem.confirmedTalents.length > 0 ? TalentSystem.confirmedTalents : [GameState.current.talent];
+    let talentHtml = '<div class="text-sm text-gray-400 mb-2">已选天赋：</div>';
+    talents.forEach(t => {
+      const g = TALENT_GRADE[t.grade];
+      talentHtml += `
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="grade-tag ${g.tagClass}" style="font-size:0.65rem">${g.name}</span>
+          <span class="font-bold text-sm" style="color:${g.color}">${t.name}</span>
+          <span class="text-gray-500 text-xs">— ${t.desc}</span>
+        </div>`;
+    });
+    document.getElementById('attrTalentDisplay').innerHTML = talentHtml;
+
+    // 随机生成基础属性
+    this.rollBase();
+  },
+
+  /** 随机基础属性 */
+  rollBase() {
+    const base = {};
+    for (const attr of ['灵力','体能','心智','名望']) {
+      base[attr] = Math.floor(Math.random() * 30) + 5; // 5-34
+    }
+    base['厄运值'] = Math.floor(Math.random() * 30) + 5; // 5-34
+
+    // 加上所有已选天赋加成
+    const talents = TalentSystem.confirmedTalents.length > 0 ? TalentSystem.confirmedTalents : [GameState.current.talent];
+    talents.forEach(talent => {
+      for (const [attr, val] of Object.entries(talent.effects)) {
+        if (base[attr] !== undefined) base[attr] += val;
+      }
+    });
+
+    // 限制范围
+    for (const attr in base) {
+      base[attr] = Math.max(0, Math.min(99, base[attr]));
+    }
+
+    GameState.current.attrs = base;
+    this.render();
+  },
+
+  /** 重新随机 */
+  reroll() {
+    this.rollBase();
+    // 添加抖动动画
+    const display = document.getElementById('attrDisplay');
+    display.style.animation = 'none';
+    display.offsetHeight;
+    display.style.animation = 'shake 0.5s ease-in-out';
+  },
+
+  /** 渲染属性 */
+  render() {
+    const attrs = GameState.current.attrs;
+    let html = '';
+    for (const [attr, def] of Object.entries(ATTR_DEFS)) {
+      const val = attrs[attr] || 0;
+      const pct = Math.min(100, val);
+      const threshold = def.thresholds.find(t => val >= t.min && val <= t.max);
+      const thresholdLabel = threshold ? threshold.label : '未知';
+      const thresholdColor = def.isInverse
+        ? (val < 30 ? 'text-re-green' : val < 60 ? 'text-re-orange' : 'text-re-red')
+        : (val >= 60 ? 'text-re-green' : val >= 30 ? 'text-re-orange' : 'text-re-red');
+
+      html += `
+        <div class="magic-card mb-3 cursor-help" data-tooltip="${attr}">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-bold text-sm">${def.icon} ${attr}</span>
+            <span class="text-lg font-bold ${thresholdColor}">${val}</span>
+          </div>
+          <div class="attr-bar mb-1">
+            <div class="attr-bar-fill" style="width:${pct}%; background:${def.color}; animation: progressFill 0.8s ease-out;"></div>
+          </div>
+          <div class="flex justify-between text-xs text-gray-400">
+            <span>${thresholdLabel}</span>
+            <span>${def.desc}</span>
+          </div>
+        </div>
+      `;
+    }
+    document.getElementById('attrDisplay').innerHTML = html;
+  },
+
+  /** 确认属性，开始人生 */
+  confirm() {
+    Game.startSimulation();
+  },
+};
+
+// ============================================================
+//  事件引擎
+// ============================================================
+
+const EventEngine = {
+  /** 推进人生（核心游戏循环） */
+  advance() {
+    const gs = GameState.current;
+
+    // 年龄增长
+    gs.round++;
+    const ageIncrease = Math.floor(Math.random() * 3) + 1; // 每回合1-3岁
+    gs.age += ageIncrease;
+    gs.totalAge = gs.age;
+
+    // 更新阶段
+    gs.stage = AGE_STAGES.find(s => gs.age >= s.ageRange[0] && gs.age <= s.ageRange[1])
+               || AGE_STAGES[AGE_STAGES.length - 1];
+
+    // 中年后属性缓慢下降
+    if (gs.age >= 31) {
+      GameState.modifyAttr('体能', -1);
+      GameState.modifyAttr('灵力', -1);
+    }
+
+    // 晚年自然死亡概率
+    if (gs.age >= 50) {
+      const naturalDeathChance = (gs.age - 45) * 3; // 50岁=15%, 55岁=30%, ...
+      if (Math.random() * 100 < naturalDeathChance) {
+        this.triggerDeath('衰老', '你的身体终于到了极限。岁月不饶人。', true);
+        return;
+      }
+    }
+
+    // 选择事件
+    const event = this.pickEvent(gs);
+    if (event) {
+      gs.eventCount++;
+      this.showEvent(event);
+    } else {
+      // 没有匹配事件，显示通用推进
+      this.showGenericAdvance(ageIncrease);
+    }
+
+    // 更新UI
+    this.updateSimUI();
+  },
+
+  /** 根据条件选择事件 */
+  pickEvent(gs) {
+    const stage = gs.stage ? gs.stage.id : 'infant';
+
+    // 按优先级：死亡事件 > 剧情事件 > 搞笑事件 > 日常事件
+    const deathEvents = EVENTS.filter(e =>
+      e.type === 'death' && this.checkCondition(e, gs, stage));
+    if (deathEvents.length > 0 && Math.random() < 0.6) {
+      return deathEvents[Math.floor(Math.random() * deathEvents.length)];
+    }
+
+    const storyEvents = EVENTS.filter(e =>
+      e.type === 'story' && this.checkCondition(e, gs, stage));
+    if (storyEvents.length > 0 && Math.random() < 0.3) {
+      return storyEvents[Math.floor(Math.random() * storyEvents.length)];
+    }
+
+    const funnyEvents = EVENTS.filter(e =>
+      e.type === 'funny' && this.checkCondition(e, gs, stage));
+    if (funnyEvents.length > 0 && Math.random() < 0.1) {
+      return funnyEvents[Math.floor(Math.random() * funnyEvents.length)];
+    }
+
+    const dailyEvents = EVENTS.filter(e =>
+      e.type === 'daily' && this.checkCondition(e, gs, stage));
+    if (dailyEvents.length > 0) {
+      return dailyEvents[Math.floor(Math.random() * dailyEvents.length)];
+    }
+
+    return null;
+  },
+
+  /** 检查事件触发条件 */
+  checkCondition(event, gs, stage) {
+    const cond = event.condition || {};
+
+    // 阶段匹配
+    if (event.stage && event.stage !== stage) return false;
+
+    // 属性条件
+    for (const [key, val] of Object.entries(cond)) {
+      if (key.endsWith('_min')) {
+        const attr = key.replace('_min', '');
+        if ((gs.attrs[attr] || 0) < val) return false;
+      } else if (key.endsWith('_max')) {
+        const attr = key.replace('_max', '');
+        if ((gs.attrs[attr] || 0) > val) return false;
+      } else if (key === 'tag') {
+        if (!gs.tags.includes(val)) return false;
+      }
+    }
+
+    return true;
+  },
+
+  /** 临时存储当前事件 */
+  _currentEvent: null,
+  _choosing: false, // 防止重复点击
+
+  /** 初始化（预留） */
+  init() {},
+
+  /** 显示事件 */
+  showEvent(event) {
+    this._currentEvent = event;
+    this._choosing = false;
+    const area = document.getElementById('eventArea');
+    const choicesEl = document.getElementById('eventChoices');
+
+    const typeLabels = { daily:'📖 日常', story:'⚔️ 剧情', death:'💀 死亡', funny:'🎭 奇葩' };
+    const typeColors = { daily:'text-re-blue', story:'text-re-purple-light', death:'text-re-red', funny:'text-re-orange' };
+
+    area.innerHTML = `
+      <div class="mb-2">
+        <span class="${typeColors[event.type] || 'text-gray-400'} text-sm font-bold">${typeLabels[event.type] || '事件'}</span>
+        <span class="text-gray-500 text-xs ml-2">${event.name}</span>
+      </div>
+      <p class="text-gray-200 leading-relaxed">${event.text}</p>
+    `;
+
+    choicesEl.innerHTML = '';
+    event.choices.forEach((c, i) => {
+      const div = document.createElement('div');
+      div.className = 'event-choice';
+      let effectPreview = '';
+      if (c.effects) {
+        const parts = [];
+        for (const [attr, val] of Object.entries(c.effects)) {
+          if (val !== 0) {
+            const sign = val > 0 ? '+' : '';
+            const color = val > 0 ? 'text-re-green' : 'text-re-red';
+            parts.push(`<span class="${color} text-xs">${attr}${sign}${val}</span>`);
+          }
+        }
+        if (parts.length > 0) effectPreview = `<div class="flex flex-wrap gap-2 mt-1">${parts.join('')}</div>`;
+      }
+      const hint = c.hint ? `<div class="text-gray-500 text-xs mt-1 italic">💡 ${c.hint}</div>` : '';
+      div.innerHTML = `<div class="font-bold text-sm">${c.text}</div>${effectPreview}${hint}`;
+      const idx = i;
+      div.addEventListener('click', function(e) { EventEngine.choose(idx); });
+      choicesEl.appendChild(div);
+    });
+
+    document.getElementById('btnAdvance').disabled = true;
+    document.getElementById('btnAdvance').classList.add('opacity-50');
+  },
+
+  /** 选择选项 */
+  choose(index) {
+    if (this._choosing) return;
+    this._choosing = true;
+
+    const event = this._currentEvent;
+    if (!event || !event.choices || index < 0 || index >= event.choices.length) {
+      this._choosing = false; return;
+    }
+
+    const choice = event.choices[index];
+    const area = document.getElementById('eventArea');
+    const choicesEl = document.getElementById('eventChoices');
+
+    // 应用属性效果
+    if (choice.effects) {
+      for (const [attr, val] of Object.entries(choice.effects)) {
+        if (val !== 0) GameState.modifyAttr(attr, val);
+      }
+    }
+    if (choice.tag) GameState.addTag(choice.tag);
+    if (choice.achievement && !GameState.current.achievement.includes(choice.achievement)) {
+      GameState.current.achievement.push(choice.achievement);
+    }
+
+    // 禁用所有选项点击
+    const allChoices = choicesEl.querySelectorAll('.event-choice');
+    allChoices.forEach((el, i) => {
+      el.style.pointerEvents = 'none';
+      if (i === index) el.classList.add('selected');
+      else el.style.opacity = '0.3';
+    });
+
+    // 追加结果
+    const resultP = document.createElement('p');
+    resultP.className = 'text-re-green text-sm animate-fade-in mt-3';
+    resultP.textContent = '✅ ' + choice.result;
+    area.appendChild(resultP);
+
+    if (choice.isDeath) {
+      setTimeout(() => { this.triggerDeath(choice.deathReason, choice.result, choice.isNatural); }, 1000);
+      return;
+    }
+
+    // 启用推进按钮
+    document.getElementById('btnAdvance').disabled = false;
+    document.getElementById('btnAdvance').classList.remove('opacity-50');
+
+    // 刷新顶部属性栏
+    this.updateSimUI();
+  },
+
+  /** 显示通用推进 */
+  showGenericAdvance(ageIncrease) {
+    this._choosing = false;
+    const area = document.getElementById('eventArea');
+    const gs = GameState.current;
+    const stage = gs.stage;
+
+    area.innerHTML = `
+      <div class="text-center">
+        <div class="text-3xl mb-2">${stage ? stage.icon : '📖'}</div>
+        <p class="text-gray-300">你又度过了${ageIncrease}年的时光。</p>
+        <p class="text-gray-500 text-sm mt-1">${stage ? stage.desc : ''}</p>
+      </div>
+    `;
+
+    document.getElementById('eventChoices').innerHTML = '';
+  },
+
+  /** 触发死亡 */
+  triggerDeath(reason, detail, isNatural = false) {
+    const gs = GameState.current;
+    gs.isDead = true;
+    gs.deathReason = reason;
+    gs.isNaturalDeath = isNatural;
+    gs.totalAge = gs.age;
+
+    // 死亡闪屏
+    const overlay = document.getElementById('deathOverlay');
+    overlay.classList.add('flash');
+    setTimeout(() => overlay.classList.remove('flash'), 1000);
+
+    // 更新存档
+    const save = SaveManager.load();
+    save.deathCount++;
+    SaveManager.save(save);
+
+    // 跳转死亡页
+    setTimeout(() => {
+      DeathSystem.show(reason, detail, isNatural);
+    }, 1200);
+  },
+
+  /** 更新模拟页UI */
+  updateSimUI() {
+    const gs = GameState.current;
+    if (!gs) return;
+
+    // 年龄和阶段
+    const simAge = document.getElementById('simAge');
+    const simStage = document.getElementById('simStage');
+    const simRound = document.getElementById('simRound');
+    if (simAge) simAge.textContent = gs.age + '岁';
+    if (simStage) simStage.textContent = gs.stage ? gs.stage.name : '未知';
+    if (simRound) simRound.textContent = '第 ' + gs.round + ' 回合';
+
+    // 阶段进度条
+    if (gs.stage) {
+      const [min, max] = gs.stage.ageRange;
+      const pct = ((gs.age - min) / (max - min + 1)) * 100;
+      const bar = document.getElementById('simProgress');
+      if (bar) bar.style.width = Math.min(100, pct) + '%';
+    }
+
+    // 五维缩略
+    const attrsHtml = Object.entries(ATTR_DEFS).map(([attr, def]) => {
+      const val = gs.attrs[attr] || 0;
+      const pct = Math.min(100, val);
+      const color = def.isInverse
+        ? (val < 30 ? '#00E676' : val < 60 ? '#FF9100' : '#FF1744')
+        : (val >= 60 ? '#00E676' : val >= 30 ? '#FF9100' : '#FF1744');
+      return `
+        <div class="text-center cursor-help" data-tooltip="${attr}">
+          <div class="text-xs">${def.icon}</div>
+          <div class="text-xs font-bold" style="color:${color}">${val}</div>
+          <div class="attr-bar mt-1" style="height:4px;">
+            <div class="attr-bar-fill" style="width:${pct}%; background:${def.color};"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    const simAttrs = document.getElementById('simAttrs');
+    if (simAttrs) simAttrs.innerHTML = attrsHtml;
+  },
+};
+
+// ============================================================
+//  死亡系统
+// ============================================================
+
+const DeathSystem = {
+  /** 显示死亡页 */
+  show(reason, detail, isNatural) {
+    Game.showPage('death');
+    document.getElementById('deathReason').textContent = reason;
+
+    const gs = GameState.current;
+    const hasReturn = gs.talent && gs.talent.id === 'death_return';
+    const isNaturalDeath = isNatural;
+
+    document.getElementById('deathDetail').innerHTML = `
+      <div class="space-y-3">
+        <p class="text-gray-300">${detail || '你的生命走到了尽头。'}</p>
+        <div class="magic-divider"></div>
+        <div class="grid grid-cols-2 gap-2 text-sm">
+          <div class="text-gray-400">终年</div><div class="text-right">${gs.age}岁</div>
+          <div class="text-gray-400">回合数</div><div class="text-right">${gs.round}</div>
+          <div class="text-gray-400">死亡回归</div><div class="text-right">${gs.returnCount}次</div>
+        </div>
+      </div>
+    `;
+
+    // 自然死亡不显示回归选项
+    if (hasReturn && !isNaturalDeath) {
+      document.getElementById('deathReturnOption').classList.remove('hidden');
+      document.getElementById('btnDeathEnd').classList.add('hidden');
+    } else {
+      document.getElementById('deathReturnOption').classList.add('hidden');
+      document.getElementById('btnDeathEnd').classList.remove('hidden');
+    }
+  },
+
+  /** 使用死亡回归 */
+  useReturn() {
+    const gs = GameState.current;
+    gs.returnCount++;
+    gs.isDead = false;
+    gs.deathReason = '';
+    gs.厄运值 = Math.min(99, gs.厄运值 + 10);
+
+    // 更新存档
+    const save = SaveManager.load();
+    save.returnTotalCount++;
+    SaveManager.save(save);
+
+    // 回溯到之前的状态（简化：回退5岁）
+    gs.age = Math.max(0, gs.age - 5);
+    gs.totalAge = gs.age;
+    gs.stage = AGE_STAGES.find(s => gs.age >= s.ageRange[0] && gs.age <= s.ageRange[1])
+               || AGE_STAGES[0];
+    gs.round = Math.max(0, gs.round - 2);
+
+    // 闪屏效果
+    const overlay = document.getElementById('deathOverlay');
+    overlay.style.background = 'rgba(124,77,255,0.3)';
+    setTimeout(() => { overlay.style.background = 'transparent'; }, 500);
+
+    // 回到模拟页
+    Game.showPage('sim');
+    EventEngine.updateSimUI();
+
+    // 重置事件区
+    document.getElementById('eventArea').innerHTML = `
+      <div class="text-center">
+        <div class="text-3xl mb-2">🔄</div>
+        <p class="text-re-purple-light font-bold">死亡回归发动！</p>
+        <p class="text-gray-400 text-sm mt-1">你回溯到了${gs.age}岁。记忆中残留着死亡的恐惧...</p>
+        <p class="text-re-red text-xs mt-2">⚠️ 厄运值+10（当前：${gs.attrs.厄运值}）</p>
+      </div>
+    `;
+    document.getElementById('eventChoices').innerHTML = '';
+    document.getElementById('btnAdvance').disabled = false;
+    document.getElementById('btnAdvance').classList.remove('opacity-50');
+  },
+};
+
+// ============================================================
+//  结局计算系统
+// ============================================================
+
+const EndingCalculator = {
+  /** 计算结局 */
+  calculate() {
+    const gs = GameState.current;
+    const state = {
+      ...gs.attrs,
+      totalAge: gs.totalAge,
+      talent: gs.talent,
+      tags: gs.tags,
+      hasTag: GameState.hasTag.bind(GameState),
+      isDead: gs.isDead,
+      deathReason: gs.deathReason,
+      returnCount: gs.returnCount,
+      isNaturalDeath: gs.isNaturalDeath,
+      eventCount: gs.eventCount,
+      achievement: gs.achievement,
+    };
+
+    // 按优先级遍历结局列表，找到第一个匹配的
+    for (const ending of ENDINGS) {
+      try {
+        if (ending.condition(state)) {
+          return ending;
+        }
+      } catch(e) {
+        // 条件函数错误时跳过
+        continue;
+      }
+    }
+
+    // 兜底结局
+    if (gs.isDead) {
+      return ENDINGS.find(e => e.id === 'e_default_death') || ENDINGS[ENDINGS.length - 1];
+    }
+    return ENDINGS.find(e => e.id === 'e_default_mid') || ENDINGS[ENDINGS.length - 1];
+  },
+};
+
+// ============================================================
+//  图鉴系统
+// ============================================================
+
+const CollectionSystem = {
+  /** 渲染图鉴 */
+  render() {
+    const save = SaveManager.load();
+    const unlocked = save.unlockedEndings || [];
+
+    document.getElementById('collUnlocked').textContent = unlocked.length;
+    document.getElementById('collTotal').textContent = ENDINGS.length;
+
+    // 分类筛选
+    const categories = ['全部', ...new Set(ENDINGS.map(e => e.category))];
+    document.getElementById('collFilters').innerHTML = categories.map(cat => `
+      <button class="btn-sub text-xs px-3 py-1 ${cat === '全部' ? 'border-re-purple-light' : ''}"
+              onclick="CollectionSystem.filter('${cat}')">${cat}</button>
+    `).join('');
+
+    // 结局列表
+    this.renderList(ENDINGS, unlocked);
+  },
+
+  /** 渲染结局列表 */
+  renderList(endings, unlocked) {
+    document.getElementById('collList').innerHTML = endings.map(ending => {
+      const isUnlocked = unlocked.includes(ending.id);
+      const gradeInfo = TALENT_GRADE[ending.grade] || { color: '#9E9E9E' };
+
+      if (isUnlocked) {
+        return `
+          <div class="ending-card unlocked animate-fade-in">
+            <div class="flex items-center gap-2 mb-2">
+              <span style="color:${gradeInfo.color}" class="font-bold text-lg">${ending.name}</span>
+              <span class="grade-tag ${gradeInfo.tagClass || 'grade-common'}">${ending.category}</span>
+            </div>
+            <p class="text-gray-300 text-sm mb-2">${ending.desc}</p>
+            <p class="text-re-gold text-sm italic">"${ending.comment}"</p>
+          </div>
+        `;
+      } else {
+        return `
+          <div class="ending-card locked">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-gray-600 font-bold text-lg">❓ ???</span>
+              <span class="grade-tag grade-common">${ending.category}</span>
+            </div>
+            <p class="text-gray-600 text-sm">未解锁 — 继续探索吧</p>
+          </div>
+        `;
+      }
+    }).join('');
+  },
+
+  /** 筛选 */
+  filter(category) {
+    const save = SaveManager.load();
+    const unlocked = save.unlockedEndings || [];
+    const filtered = category === '全部' ? ENDINGS : ENDINGS.filter(e => e.category === category);
+    this.renderList(filtered, unlocked);
+  },
+};
+
+// ============================================================
+//  主游戏控制器
+// ============================================================
+
+const Game = {
+  /** 显示页面 */
+  showPage(pageId) {
+    document.querySelectorAll('.game-page').forEach(p => p.classList.remove('active'));
+    const page = document.getElementById('page-' + pageId);
+    if (page) {
+      page.classList.add('active');
+      page.style.animation = 'none';
+      page.offsetHeight;
+      page.style.animation = 'fadeIn 0.4s ease-out';
+    }
+
+    // 特殊页面初始化
+    if (pageId === 'home') this.updateHomeStats();
+    if (pageId === 'collection') CollectionSystem.render();
+    if (pageId === 'settings') this.updateSettings();
+
+    // 滚动到顶部
+    window.scrollTo(0, 0);
+  },
+
+  /** 更新首页统计 */
+  updateHomeStats() {
+    const save = SaveManager.load();
+    document.getElementById('statPlayCount').textContent = save.playCount;
+    document.getElementById('statUnlocked').textContent = (save.unlockedEndings || []).length;
+    document.getElementById('statDeathCount').textContent = save.deathCount;
+  },
+
+  /** 更新设置页 */
+  updateSettings() {
+    const save = SaveManager.load();
+    document.getElementById('settPlayCount').textContent = save.playCount;
+    document.getElementById('settDeathCount').textContent = save.deathCount;
+    document.getElementById('settReturnCount').textContent = save.returnTotalCount;
+    document.getElementById('settUnlocked').textContent = `${(save.unlockedEndings||[]).length} / ${ENDINGS.length}`;
+    document.getElementById('settHiddenTalent').textContent = save.playCount >= 10 ? '✅ 已解锁' : `🔒 需重开${10 - save.playCount}次`;
+  },
+
+  /** 开始新游戏 */
+  start() {
+    GameState.init();
+    TalentSystem.currentTalent = null;
+    TalentSystem.confirmedTalents = [];
+    TalentSystem.drawnTalents = [];
+    TalentSystem.selectedIndices = [];
+
+    // 重置天赋页
+    document.getElementById('talentDrawArea').classList.remove('hidden');
+    document.getElementById('talentResult').classList.add('hidden');
+
+    // 更新存档
+    const save = SaveManager.load();
+    save.playCount++;
+    SaveManager.save(save);
+
+    this.showPage('talent');
+  },
+
+  /** 开始模拟 */
+  startSimulation() {
+    this.showPage('sim');
+
+    // 初始化模拟页
+    const gs = GameState.current;
+    gs.stage = AGE_STAGES[0];
+    gs.age = 0;
+
+    document.getElementById('eventArea').innerHTML = `
+      <div class="text-center">
+        <div class="text-4xl mb-3 animate-float">🔄</div>
+        <p class="text-re-purple-light font-bold text-lg">你的人生开始了</p>
+        <p class="text-gray-400 text-sm mt-2">你出生于${gs.talent.name}家庭</p>
+        <p class="text-gray-500 text-xs mt-1">点击"推进人生"开始你的人生旅程</p>
+      </div>
+    `;
+    document.getElementById('eventChoices').innerHTML = '';
+    document.getElementById('btnAdvance').disabled = false;
+    document.getElementById('btnAdvance').classList.remove('opacity-50');
+
+    EventEngine.updateSimUI();
+  },
+
+  /** 结束人生 */
+  endLife() {
+    const gs = GameState.current;
+    const ending = EndingCalculator.calculate();
+
+    // 保存解锁结局
+    const save = SaveManager.load();
+    if (!save.unlockedEndings.includes(ending.id)) {
+      save.unlockedEndings.push(ending.id);
+    }
+    SaveManager.save(save);
+
+    // 显示结局页
+    this.showPage('ending');
+
+    // 结局品级对应的emoji
+    const gradeEmojis = { common:'🏠', good:'⚔️', rare:'🌟', epic:'👑', legend:'🔮', tragic:'💀', funny:'🎭', hidden:'🌀' };
+    const gradeNames = { common:'普通结局', good:'良好结局', rare:'稀有结局', epic:'史诗结局', legend:'传说结局', tragic:'悲剧结局', funny:'搞笑结局', hidden:'隐藏终极结局' };
+    const gradeInfo = TALENT_GRADE[ending.grade] || { color: '#9E9E9E', tagClass: 'grade-common' };
+
+    document.getElementById('endingEmoji').textContent = gradeEmojis[ending.category === '悲剧' ? 'tragic' : ending.category === '搞笑' ? 'funny' : ending.category === '隐藏终极' ? 'hidden' : ending.grade] || '🏁';
+    document.getElementById('endingTitle').textContent = ending.name;
+    document.getElementById('endingGrade').className = `grade-tag ${gradeInfo.tagClass}`;
+    document.getElementById('endingGrade').textContent = gradeNames[ending.category === '悲剧' ? 'tragic' : ending.category === '搞笑' ? 'funny' : ending.category === '隐藏终极' ? 'hidden' : ending.grade] || '结局';
+
+    document.getElementById('endingContent').innerHTML = `
+      <div class="text-center mb-4">
+        <p class="text-gray-200 text-lg leading-relaxed">${ending.desc}</p>
+        <p class="text-re-gold text-base mt-3 italic">"${ending.comment}"</p>
+      </div>
+    `;
+
+    // 人生回顾
+    document.getElementById('lifeReview').innerHTML = `
+      <h3 class="text-re-purple-light font-bold mb-3 text-center">📜 人生回顾</h3>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <div class="flex justify-between"><span class="text-gray-400">终年</span><span>${gs.totalAge}岁</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">回合数</span><span>${gs.round}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">天赋</span><span>${(TalentSystem.confirmedTalents.length > 0 ? TalentSystem.confirmedTalents : [gs.talent]).map(t => `<span style="color:${TALENT_GRADE[t.grade].color}">${t.name}</span>`).join('+')}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">死亡回归</span><span>${gs.returnCount}次</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">灵力</span><span>${gs.attrs.灵力}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">体能</span><span>${gs.attrs.体能}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">心智</span><span>${gs.attrs.心智}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">名望</span><span>${gs.attrs.名望}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">厄运值</span><span class="text-re-red">${gs.attrs.厄运值}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">事件数</span><span>${gs.eventCount}</span></div>
+      </div>
+      ${gs.achievement.length > 0 ? `
+        <div class="magic-divider"></div>
+        <div class="text-center">
+          <p class="text-re-gold text-sm">🏆 获得成就: ${gs.achievement.join(', ')}</p>
+        </div>
+      ` : ''}
+    `;
+
+    // 解锁提示
+    const unlockDiv = document.getElementById('unlockNotice');
+    const isNewEnding = !save.unlockedEndings || save.unlockedEndings.length <= (save.unlockedEndings.indexOf(ending.id) + 1);
+    // 简单判断：如果结局ID之前不在存档中就是新解锁
+    if (save.unlockedEndings && save.unlockedEndings.includes(ending.id)) {
+      unlockDiv.style.display = 'block';
+      unlockDiv.innerHTML = `
+        <div class="text-center">
+          <p class="text-re-gold font-bold">🔓 结局已记录到图鉴！</p>
+          <p class="text-gray-400 text-sm mt-1">"${ending.name}"</p>
+          <p class="text-gray-500 text-xs mt-1">当前已解锁: ${save.unlockedEndings.length} / ${ENDINGS.length}</p>
+        </div>
+      `;
+    }
+  },
+
+  /** 重新开始 */
+  restart() {
+    this.start();
+  },
+
+  /** 清除所有数据 */
+  resetAll() {
+    if (confirm('确定要清除所有数据吗？\n包括游玩次数、解锁结局、成就等。\n此操作不可撤销！')) {
+      SaveManager.clear();
+      this.showPage('home');
+      this.updateHomeStats();
+    }
+  },
+};
+
+// ============================================================
+//  解释弹窗系统（PC悬停 + 手机点击）
+// ============================================================
+
+const TooltipManager = {
+  init() {
+    const tooltip = document.getElementById('tooltip');
+    let isMobile = 'ontouchstart' in window;
+
+    // PC端：鼠标悬停
+    if (!isMobile) {
+      document.addEventListener('mouseover', (e) => {
+        const el = e.target.closest('[data-tooltip]');
+        if (el) {
+          const key = el.getAttribute('data-tooltip');
+          const text = ATTR_TOOLTIPS[key];
+          if (text) {
+            tooltip.textContent = text;
+            tooltip.classList.add('show');
+            this.position(e);
+          }
+        }
+      });
+      document.addEventListener('mousemove', (e) => {
+        const el = e.target.closest('[data-tooltip]');
+        if (el) this.position(e);
+      });
+      document.addEventListener('mouseout', (e) => {
+        const el = e.target.closest('[data-tooltip]');
+        if (el) tooltip.classList.remove('show');
+      });
+    }
+
+    // 手机端：点击显示
+    if (isMobile) {
+      document.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-tooltip]');
+        if (el) {
+          e.stopPropagation();
+          const key = el.getAttribute('data-tooltip');
+          const text = ATTR_TOOLTIPS[key];
+          if (text) {
+            if (tooltip.classList.contains('show') && tooltip._key === key) {
+              tooltip.classList.remove('show');
+            } else {
+              tooltip.textContent = text;
+              tooltip._key = key;
+              tooltip.classList.add('show');
+              const rect = el.getBoundingClientRect();
+              tooltip.style.left = Math.min(rect.left, window.innerWidth - 310) + 'px';
+              tooltip.style.top = (rect.bottom + 8) + 'px';
+            }
+          }
+        } else {
+          tooltip.classList.remove('show');
+        }
+      });
+    }
+  },
+
+  position(e) {
+    const tooltip = document.getElementById('tooltip');
+    let x = e.clientX + 15;
+    let y = e.clientY + 15;
+    if (x + 310 > window.innerWidth) x = e.clientX - 310;
+    if (y + 200 > window.innerHeight) y = e.clientY - 200;
+    tooltip.style.left = x + 'px';
+    tooltip.style.top = y + 'px';
+  },
+};
+
+// ============================================================
+//  初始化
+// ============================================================
+
+document.addEventListener('DOMContentLoaded', () => {
+  EventEngine.init();
+  TooltipManager.init();
+  Game.updateHomeStats();
+
+  // 隐藏加载画面
+  setTimeout(() => {
+    document.getElementById('loadingScreen').classList.add('hide');
+    setTimeout(() => document.getElementById('loadingScreen').remove(), 500);
+  }, 800);
+});
+</script>
+</body>
+</html>
