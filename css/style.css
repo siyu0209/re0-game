@@ -1,0 +1,411 @@
+/* ========== 全局基础样式 ========== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    background: #121212;
+    color: #F5F5F5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 背景星空粒子效果 */
+  .bg-stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(ellipse at center, #1A0033 0%, #121212 70%);
+    z-index: -2;
+  }
+  .bg-stars::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.3), transparent),
+      radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.2), transparent),
+      radial-gradient(2px 2px at 160px 30px, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 200px 60px, rgba(124,77,255,0.3), transparent),
+      radial-gradient(2px 2px at 250px 20px, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1px 1px at 300px 90px, rgba(124,77,255,0.2), transparent),
+      radial-gradient(2px 2px at 350px 50px, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 400px 70px, rgba(255,255,255,0.2), transparent);
+    background-size: 420px 100px;
+    animation: starDrift 60s linear infinite;
+  }
+
+  /* ========== 关键帧动画 ========== */
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes glow {
+    from { box-shadow: 0 0 5px rgba(124,77,255,0.3), 0 0 10px rgba(124,77,255,0.1); }
+    to { box-shadow: 0 0 15px rgba(124,77,255,0.6), 0 0 30px rgba(124,77,255,0.2); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  @keyframes deathFlash {
+    0% { background: transparent; }
+    25% { background: rgba(255,23,68,0.3); }
+    50% { background: rgba(255,23,68,0.1); }
+    75% { background: rgba(255,23,68,0.3); }
+    100% { background: transparent; }
+  }
+  @keyframes sparkle {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+  @keyframes bounceIn {
+    0% { opacity: 0; transform: scale(0.3); }
+    50% { opacity: 1; transform: scale(1.05); }
+    70% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+  }
+  @keyframes starDrift {
+    from { transform: translateY(0); }
+    to { transform: translateY(-100px); }
+  }
+  @keyframes progressFill {
+    from { width: 0; }
+  }
+  @keyframes textGlow {
+    0%, 100% { text-shadow: 0 0 5px rgba(124,77,255,0.3); }
+    50% { text-shadow: 0 0 20px rgba(124,77,255,0.8), 0 0 40px rgba(124,77,255,0.3); }
+  }
+  @keyframes cardReveal {
+    0% { opacity: 0; transform: rotateY(90deg) scale(0.8); }
+    100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+  }
+
+  /* ========== 自定义组件样式 ========== */
+
+  /* 页面容器 */
+  .game-page {
+    display: none;
+    min-height: 100vh;
+    padding: 1rem;
+    padding-bottom: 4rem;
+  }
+  .game-page.active { display: block; }
+
+  /* 魔法边框卡片 */
+  .magic-card {
+    background: linear-gradient(135deg, rgba(74,20,140,0.15), rgba(30,30,46,0.9));
+    border: 1px solid rgba(124,77,255,0.3);
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+  }
+  .magic-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(124,77,255,0.6), transparent);
+  }
+
+  /* 主按钮 */
+  .btn-main {
+    background: linear-gradient(135deg, #4A148C, #7C4DFF);
+    color: #F5F5F5;
+    border: none;
+    border-radius: 12px;
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    min-height: 52px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .btn-main:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(124,77,255,0.4);
+  }
+  .btn-main:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 15px rgba(124,77,255,0.3);
+  }
+  .btn-main::after {
+    content: '';
+    position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: linear-gradient(transparent, rgba(255,255,255,0.05), transparent);
+    transform: rotate(45deg);
+    transition: all 0.5s;
+  }
+  .btn-main:hover::after {
+    left: 100%;
+  }
+
+  /* 次要按钮 */
+  .btn-sub {
+    background: rgba(74,20,140,0.3);
+    color: #F5F5F5;
+    border: 1px solid rgba(124,77,255,0.4);
+    border-radius: 10px;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 48px;
+  }
+  .btn-sub:hover {
+    background: rgba(124,77,255,0.3);
+    border-color: rgba(124,77,255,0.7);
+  }
+
+  /* 危险按钮 */
+  .btn-danger {
+    background: linear-gradient(135deg, #B71C1C, #FF1744);
+    color: #F5F5F5;
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 48px;
+  }
+  .btn-danger:hover {
+    box-shadow: 0 8px 25px rgba(255,23,68,0.3);
+  }
+
+  /* 属性进度条 */
+  .attr-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+    position: relative;
+  }
+  .attr-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+  }
+  .attr-bar-fill::after {
+    content: '';
+    position: absolute; top: 0; right: 0; bottom: 0; width: 20px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+  }
+
+  /* 天赋卡片品级边框 */
+  .talent-common { border-color: rgba(158,158,158,0.5); }
+  .talent-common .talent-glow { background: rgba(158,158,158,0.1); }
+  .talent-rare { border-color: rgba(0,230,118,0.5); }
+  .talent-rare .talent-glow { background: rgba(0,230,118,0.1); }
+  .talent-epic { border-color: rgba(68,138,255,0.5); }
+  .talent-epic .talent-glow { background: rgba(68,138,255,0.1); }
+  .talent-legend { border-color: rgba(255,215,0,0.5); }
+  .talent-legend .talent-glow { background: rgba(255,215,0,0.1); }
+  .talent-mythic { border-color: rgba(255,23,68,0.5); }
+  .talent-mythic .talent-glow { background: rgba(255,23,68,0.1); }
+  .talent-negative { border-color: rgba(120,0,0,0.5); }
+  .talent-negative .talent-glow { background: rgba(120,0,0,0.1); }
+
+  /* 解释弹窗 */
+  .tooltip-box {
+    position: fixed;
+    max-width: 300px;
+    background: rgba(26,0,51,0.95);
+    border: 1px solid rgba(124,77,255,0.5);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: #ddd;
+    z-index: 1000;
+    pointer-events: none;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    opacity: 0;
+    transform: translateY(5px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .tooltip-box.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .tooltip-box::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,77,255,0.6), transparent);
+  }
+
+  /* 品级标签 */
+  .grade-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+  .grade-common { background: rgba(158,158,158,0.2); color: #9E9E9E; }
+  .grade-good { background: rgba(0,230,118,0.2); color: #00E676; }
+  .grade-rare { background: rgba(68,138,255,0.2); color: #448AFF; }
+  .grade-epic { background: rgba(124,77,255,0.2); color: #7C4DFF; }
+  .grade-legend { background: rgba(255,215,0,0.2); color: #FFD700; }
+  .grade-negative { background: rgba(255,23,68,0.2); color: #FF1744; }
+
+  /* 天赋选择网格 */
+  .talent-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 500px) {
+    .talent-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  }
+  .talent-select-card {
+    background: linear-gradient(135deg, rgba(74,20,140,0.12), rgba(30,30,46,0.85));
+    border: 2px solid rgba(124,77,255,0.2);
+    border-radius: 12px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.25,0.46,0.45,0.94);
+    position: relative;
+    overflow: hidden;
+  }
+  .talent-select-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(124,77,255,0.5), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .talent-select-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(124,77,255,0.6);
+    box-shadow: 0 8px 30px rgba(124,77,255,0.2);
+  }
+  .talent-select-card:hover::before { opacity: 1; }
+  .talent-select-card.selected {
+    border-color: #FFD700;
+    box-shadow: 0 0 20px rgba(255,215,0,0.25), 0 8px 30px rgba(124,77,255,0.2);
+    transform: translateY(-4px);
+  }
+  .talent-select-card.selected::before {
+    opacity: 1;
+    background: linear-gradient(90deg, transparent, rgba(255,215,0,0.6), transparent);
+  }
+  @media (max-width: 640px) {
+    .talent-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .talent-select-card { padding: 0.875rem; }
+  }
+  @media (max-width: 380px) {
+    .talent-grid { grid-template-columns: 1fr; }
+  }
+
+  /* 事件卡片选项 */
+  .event-choice {
+    background: rgba(74,20,140,0.15);
+    border: 1px solid rgba(124,77,255,0.2);
+    border-radius: 10px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 48px;
+    -webkit-tap-highlight-color: rgba(124,77,255,0.2);
+    user-select: none;
+  }
+  .event-choice:hover {
+    background: rgba(124,77,255,0.2);
+    border-color: rgba(124,77,255,0.5);
+    transform: translateX(5px);
+  }
+  .event-choice:active {
+    background: rgba(124,77,255,0.3);
+    transform: translateX(3px);
+  }
+  .event-choice.selected {
+    background: rgba(124,77,255,0.35);
+    border-color: rgba(124,77,255,0.7);
+    box-shadow: 0 0 12px rgba(124,77,255,0.2);
+  }
+
+  /* 结局卡片 */
+  .ending-card {
+    background: linear-gradient(135deg, rgba(74,20,140,0.2), rgba(30,30,46,0.8));
+    border: 1px solid rgba(124,77,255,0.2);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .ending-card.locked {
+    filter: brightness(0.4);
+    pointer-events: none;
+  }
+  .ending-card.unlocked {
+    border-color: rgba(255,215,0,0.5);
+    box-shadow: 0 0 15px rgba(255,215,0,0.1);
+  }
+
+  /* 死亡闪屏 */
+  .death-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255,23,68,0);
+    z-index: 999;
+    pointer-events: none;
+    transition: background 0.3s;
+  }
+  .death-overlay.flash {
+    animation: deathFlash 1s ease-in-out;
+  }
+
+  /* 滚动条美化 */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+  ::-webkit-scrollbar-thumb { background: rgba(124,77,255,0.4); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(124,77,255,0.6); }
+
+  /* 手机端适配 */
+  @media (max-width: 640px) {
+    .game-page { padding: 0.75rem; padding-bottom: 3rem; }
+    .magic-card { padding: 1rem; }
+    .btn-main { padding: 0.875rem 1.5rem; font-size: 1rem; width: 100%; }
+    .btn-sub { width: 100%; }
+    .btn-danger { width: 100%; }
+  }
+
+  /* 标题文字发光 */
+  .text-glow {
+    animation: textGlow 3s ease-in-out infinite;
+  }
+
+  /* 分隔线 */
+  .magic-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,77,255,0.4), transparent);
+    margin: 1.5rem 0;
+  }
+
+  /* 加载遮罩 */
+  .loading-screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: #121212;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.5s;
+  }
+  .loading-screen.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
